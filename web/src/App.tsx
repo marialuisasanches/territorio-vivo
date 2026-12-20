@@ -29,7 +29,7 @@ type Aba = (typeof ABAS)[number]['id']
 const abaDa = (r: Rota): Aba | null =>
   r.tela === 'familia' ? 'painel' : r.tela === 'prioridade' ? null : r.tela
 
-const AVISO = 'Protótipo com dados 100% fictícios. A IA organiza e sugere; a decisão é sempre da equipe de saúde.'
+const AVISO = 'Protótipo com dados 100% fictícios. Não substitui a avaliação de um profissional de saúde: a IA organiza e sugere, a decisão é sempre da equipe.'
 
 export default function App() {
   const rota = useRota()
