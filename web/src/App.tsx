@@ -50,10 +50,10 @@ export default function App() {
       {/* Navegação lateral (desktop) */}
       <aside className="nao-imprimir fixed inset-y-0 left-0 z-20 hidden w-68 flex-col bg-floresta text-marfim lg:flex">
         <div className="flex items-center gap-3 px-6 pt-7 pb-8">
-          <Marca className="size-10" />
+          <Marca className="size-11" sobreEscuro />
           <div>
-            <p className="text-[1.05rem] font-bold tracking-[-0.01em]">Território Vivo</p>
-            <p className="text-xs text-marfim/65">Inteligência territorial</p>
+            <p className="text-[1.1rem] font-extrabold tracking-[-0.02em]">Território Vivo</p>
+            <p className="text-[0.7rem] font-semibold tracking-[0.08em] text-marfim/65 uppercase">Cuidando do território</p>
           </div>
         </div>
         <nav aria-label="Principal" className="flex flex-col gap-1 px-3">
@@ -65,7 +65,7 @@ export default function App() {
                 onClick={() => ir(id)}
                 aria-current={ativa ? 'page' : undefined}
                 className={`flex items-center gap-3 rounded-xl px-3.5 py-3 text-left text-[0.95rem] font-semibold transition-colors ${
-                  ativa ? 'bg-marfim text-floresta' : 'text-marfim/80 hover:bg-white/8 hover:text-marfim'
+                  ativa ? 'bg-salvia text-floresta' : 'text-marfim/80 hover:bg-white/8 hover:text-marfim'
                 }`}
               >
                 <Icone className="size-5" strokeWidth={ativa ? 2.3 : 1.9} aria-hidden="true" />
@@ -79,7 +79,7 @@ export default function App() {
             onClick={() => irPara({ tela: 'prioridade' })}
             aria-current={rota.tela === 'prioridade' ? 'page' : undefined}
             className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition-colors ${
-              rota.tela === 'prioridade' ? 'bg-marfim text-floresta' : 'text-marfim/75 hover:bg-white/8 hover:text-marfim'
+              rota.tela === 'prioridade' ? 'bg-salvia text-floresta' : 'text-marfim/75 hover:bg-white/8 hover:text-marfim'
             }`}
           >
             <HelpCircle className="size-4.5" aria-hidden="true" />
@@ -88,43 +88,41 @@ export default function App() {
         </div>
         <div className="mt-auto px-6 pb-7">
           <p className="text-[0.95rem] leading-snug font-semibold text-marfim">
-            Tecnologia com humanidade.
+            Conectando pessoas, cuidando do território.
           </p>
           <p className="mt-1 text-sm leading-snug text-marfim/70">
             Inteligência para enxergar quem o sistema de saúde não está vendo.
           </p>
           <p className="mt-5 flex gap-2 border-t border-white/12 pt-4 text-xs leading-relaxed text-marfim/65">
-            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-mostarda" aria-hidden="true" />
+            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-bemestar" aria-hidden="true" />
             {AVISO}
           </p>
         </div>
       </aside>
 
       {/* Topo (celular e tablet) */}
-      <header className="nao-imprimir bg-floresta px-4 pt-[max(0.9rem,env(safe-area-inset-top))] pb-3.5 text-marfim lg:hidden">
-        <div className="flex items-center gap-2.5">
-          <Marca className="size-8" />
+      <header className="nao-imprimir px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 lg:hidden">
+        <div className="flex items-center gap-3">
+          <Marca className="size-11 shrink-0" />
           <div className="min-w-0 flex-1">
-            <p className="font-bold leading-tight">Território Vivo</p>
-            <p className="text-xs leading-snug text-marfim/70">
-              Inteligência para enxergar quem o sistema de saúde não está vendo.
-            </p>
+            <p className="text-[1.15rem] leading-tight font-extrabold tracking-[-0.02em] text-floresta">Território Vivo</p>
+            <p className="text-[0.66rem] font-semibold tracking-[0.08em] text-tinta-suave uppercase">Cuidando do território</p>
           </div>
           <button
             onClick={() => irPara({ tela: 'prioridade' })}
-            className="flex size-10 shrink-0 items-center justify-center rounded-full text-marfim/85 hover:bg-white/10"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-floresta shadow-cartao ring-1 ring-linha hover:bg-salvia-claro"
             aria-label="Como funciona a prioridade?"
           >
             <HelpCircle className="size-5" aria-hidden="true" />
           </button>
         </div>
-        <p className="mt-2.5 flex gap-1.5 text-[0.7rem] leading-snug text-marfim/65">
-          <ShieldCheck className="size-3.5 shrink-0 text-mostarda" aria-hidden="true" />
+        <p className="mt-3 flex items-start gap-1.5 rounded-2xl bg-salvia-claro px-3 py-2 text-[0.72rem] leading-snug text-floresta/80">
+          <ShieldCheck className="mt-px size-3.5 shrink-0 text-verde" aria-hidden="true" />
           {AVISO}
         </p>
       </header>
 
-      <main className="mx-auto max-w-[72rem] px-4 pt-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-10 lg:pt-10 lg:pb-16">
+      <main className="mx-auto max-w-[72rem] px-4 pt-5 pb-[calc(7.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-10 lg:pt-10 lg:pb-16">
         {rota.tela === 'registrar' && <Registrar alvo={alvo} aoTerminarAlvo={() => setAlvo(null)} />}
         {rota.tela === 'painel' && (
           <Painel
@@ -146,12 +144,12 @@ export default function App() {
         )}
       </main>
 
-      {/* Navegação inferior (celular e tablet) */}
+      {/* Navegação inferior flutuante (celular e tablet) */}
       <nav
         aria-label="Principal"
-        className="nao-imprimir fixed inset-x-0 bottom-0 z-20 border-t border-linha bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgba(23,76,59,0.08)] backdrop-blur lg:hidden"
+        className="nao-imprimir fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 lg:hidden"
       >
-        <div className="mx-auto grid max-w-xl grid-cols-6">
+        <div className="mx-auto grid max-w-xl grid-cols-6 rounded-[1.75rem] bg-white/95 p-1.5 shadow-flutuante ring-1 ring-linha backdrop-blur">
           {ABAS.map(({ id, curto, Icone }) => {
             const ativa = aba === id
             return (
@@ -159,18 +157,18 @@ export default function App() {
                 key={id}
                 onClick={() => ir(id)}
                 aria-current={ativa ? 'page' : undefined}
-                className={`flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 text-[0.68rem] font-semibold sm:text-xs ${
+                className={`flex min-h-15 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[1.35rem] text-[0.64rem] font-bold sm:text-xs ${
                   ativa ? 'text-floresta' : 'text-tinta-suave'
                 }`}
               >
                 <span
-                  className={`flex h-8 w-11 items-center justify-center rounded-full transition-colors ${
-                    ativa ? 'bg-salvia' : ''
+                  className={`flex size-9 items-center justify-center rounded-full transition-colors ${
+                    ativa ? 'bg-floresta text-marfim shadow-[0_6px_14px_-6px_rgba(29,74,53,0.7)]' : ''
                   }`}
                 >
-                  <Icone className="size-5" strokeWidth={ativa ? 2.3 : 1.9} aria-hidden="true" />
+                  <Icone className="size-[1.2rem]" strokeWidth={ativa ? 2.2 : 1.9} aria-hidden="true" />
                 </span>
-                {curto}
+                <span className="max-w-full truncate px-0.5">{curto}</span>
               </button>
             )
           })}

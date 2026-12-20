@@ -153,7 +153,7 @@ export default function Relatorio({ aoVerBairro, aoAbrirFamilia }: Props) {
           </section>
 
           {/* Resumo do período */}
-          <section aria-labelledby="t-periodo" className="mt-6 rounded-3xl bg-white p-5 ring-1 ring-linha sm:p-7">
+          <section aria-labelledby="t-periodo" className="mt-6 rounded-3xl bg-white shadow-cartao p-5 ring-1 ring-linha sm:p-7">
             <h2 id="t-periodo" className="text-lg font-bold text-floresta">Resumo dos {periodo}</h2>
             <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
               <Kpi valor={dados.cob.total} rotulo="famílias cadastradas" />
@@ -265,7 +265,7 @@ export default function Relatorio({ aoVerBairro, aoAbrirFamilia }: Props) {
           </section>
 
           {/* Comparativo entre bairros */}
-          <section aria-labelledby="t-comp" className="quebra-antes mt-6 rounded-3xl bg-white p-5 ring-1 ring-linha sm:p-7">
+          <section aria-labelledby="t-comp" className="quebra-antes mt-6 rounded-3xl bg-white shadow-cartao p-5 ring-1 ring-linha sm:p-7">
             <h2 id="t-comp" className="text-lg font-bold text-floresta">Comparativo entre bairros</h2>
             <p className="mt-1 text-sm text-tinta-suave">
               Ordenado pela proporção de famílias sem visita há {LIMITE_SILENCIO} dias ou mais. Só entram bairros com{' '}

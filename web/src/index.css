@@ -1,23 +1,28 @@
 @import "tailwindcss";
 
-/* Identidade Território Vivo: tecnologia com humanidade. */
+/* Identidade Território Vivo: conectando pessoas, cuidando do território.
+   Paleta: Verde Território, Verde Saúde, Verde Bem-estar, Verde Claro, Off White. */
 @theme {
   --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
 
-  --color-floresta: #174c3b;
-  --color-floresta-escuro: #0f3529;
-  --color-verde: #2d8063;
-  --color-salvia: #dde9dc;
-  --color-salvia-claro: #eef4ec;
-  --color-marfim: #f6f4ec;
-  --color-mostarda: #d9a85b;
-  --color-mostarda-claro: #f6ead3;
+  --color-floresta: #1d4a35;        /* Verde Território */
+  --color-floresta-escuro: #12321f;
+  --color-verde: #3c7a4f;           /* Verde Saúde (texto branco AA) */
+  --color-bemestar: #a7c79c;        /* Verde Bem-estar */
+  --color-salvia: #dcebd0;          /* Verde Claro */
+  --color-salvia-claro: #eef5e7;
+  --color-marfim: #f6f5ee;          /* Off White */
+  --color-mostarda: #e2b24c;
+  --color-mostarda-claro: #f8edd2;
   --color-mostarda-texto: #7a5414;
   --color-alerta: #b3432f;
-  --color-alerta-claro: #f7e4de;
-  --color-tinta: #1d2e27;
-  --color-tinta-suave: #4f5f57;
-  --color-linha: #e2e4d8;
+  --color-alerta-claro: #f8e5df;
+  --color-tinta: #1b2b22;
+  --color-tinta-suave: #52625a;
+  --color-linha: #e6eadf;
+
+  --shadow-cartao: 0 1px 2px rgba(29, 74, 53, 0.04), 0 10px 28px -14px rgba(29, 74, 53, 0.22);
+  --shadow-flutuante: 0 12px 32px -10px rgba(18, 50, 31, 0.35);
 }
 
 html {
@@ -35,7 +40,7 @@ html {
   justify-content: center;
   padding: 0 0.5rem;
   border-radius: 999px;
-  background: #174c3b;
+  background: #1d4a35;
   color: #f6f4ec;
   font: 700 0.8rem/1 var(--font-sans);
   white-space: nowrap;

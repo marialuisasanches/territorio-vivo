@@ -156,7 +156,7 @@ function Montar({
 
   return (
     <section aria-labelledby="t-montar" className="space-y-5">
-      <div className="rounded-3xl bg-white p-5 ring-1 ring-linha sm:p-6">
+      <div className="rounded-3xl bg-white shadow-cartao p-5 ring-1 ring-linha sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="t-montar" className="flex items-center gap-2 text-lg font-bold text-floresta">
             <ListChecks className="size-5 text-verde" aria-hidden="true" />
@@ -221,7 +221,7 @@ function Montar({
         <p className="mt-2 text-sm text-tinta-suave">{origem}.</p>
       </div>
 
-      <div className="rounded-3xl bg-white p-5 ring-1 ring-linha sm:p-6">
+      <div className="rounded-3xl bg-white shadow-cartao p-5 ring-1 ring-linha sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-tinta">
             <strong className="num text-lg text-floresta">{escolhidas.length}</strong> de {lista.length}{' '}

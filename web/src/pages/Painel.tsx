@@ -121,7 +121,7 @@ export default function Painel({ bairro = null, aoFiltrarBairro, aoRegistrarVisi
       {cabecalho}
 
       {/* Filtros: bairro (integrado ao mapa) e situação */}
-      <section aria-label="Filtros do painel" className="nao-imprimir mb-5 rounded-3xl bg-white p-4 ring-1 ring-linha sm:p-5">
+      <section aria-label="Filtros do painel" className="nao-imprimir mb-5 rounded-3xl bg-white shadow-cartao p-4 ring-1 ring-linha sm:p-5">
         <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
           <label className="text-sm font-semibold">
             <span className="flex items-center gap-1.5">
@@ -234,7 +234,7 @@ export default function Painel({ bairro = null, aoFiltrarBairro, aoRegistrarVisi
         </p>
       )}
       {resumo && (
-        <section aria-labelledby="t-resumo" className="mt-4 rounded-3xl bg-white p-5 ring-1 ring-linha sm:p-6">
+        <section aria-labelledby="t-resumo" className="mt-4 rounded-3xl bg-white shadow-cartao p-5 ring-1 ring-linha sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 id="t-resumo" className="text-lg font-bold text-floresta">Resumo do território</h2>

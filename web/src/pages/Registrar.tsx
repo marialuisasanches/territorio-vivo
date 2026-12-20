@@ -4,7 +4,7 @@ import { ErroApi, extrairFicha, listarFamilias, salvarFamilia, type Destino, typ
 import { candidatasPara, emSilencio } from '../territorio'
 import { BAIRROS_RIO } from '../bairros'
 import { dataCurta, textoDias } from '../formato'
-import { Cabecalho } from '../ui'
+import { Paisagem } from '../ui'
 import { ChecklistVisita } from '../acompanhamentoUI'
 import { historicoDisponivel } from '../acompanhamento'
 
@@ -162,10 +162,14 @@ export default function Registrar({ alvo = null, aoTerminarAlvo }: Props) {
 
   return (
     <>
-      <Cabecalho
-        titulo="Registrar visita"
-        descricao="Fale ou escreva como foi a visita. A IA organiza a ficha e você revisa antes de salvar."
-      />
+      <header className="relative mb-5 overflow-hidden rounded-3xl bg-gradient-to-br from-salvia via-salvia-claro to-white px-5 pt-5 pb-20 shadow-cartao ring-1 ring-bemestar/40 sm:mb-6 sm:px-7 sm:pt-7 sm:pb-7 lg:pr-[22rem]">
+        <p className="text-sm font-semibold text-verde">Olá! Como foi a visita de hoje?</p>
+        <h1 className="mt-1 text-[1.6rem] leading-tight font-extrabold tracking-[-0.025em] text-floresta sm:text-[2rem]">Registrar visita</h1>
+        <p className="mt-1.5 max-w-md text-[0.92rem] leading-relaxed text-tinta/75 sm:text-[0.95rem]">
+          Fale ou escreva como foi. A IA organiza a ficha e você revisa antes de salvar.
+        </p>
+        <Paisagem className="pointer-events-none absolute right-0 bottom-0 h-20 w-full sm:h-full sm:w-[22rem] sm:max-w-[55%]" />
+      </header>
 
       {alvo && (
         <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-salvia-claro p-4 ring-1 ring-verde/25">
@@ -185,7 +189,7 @@ export default function Registrar({ alvo = null, aoTerminarAlvo }: Props) {
 
       {/* Preparação da visita: checklist gerado a partir do histórico da família escolhida */}
       {alvo && (
-        <details open className="group mb-6 rounded-3xl bg-white p-5 ring-1 ring-linha sm:p-6">
+        <details open className="group mb-6 rounded-3xl bg-white shadow-cartao p-5 ring-1 ring-linha sm:p-6">
           <summary className="cursor-pointer text-sm font-semibold text-verde">Preparar a visita: checklist de {alvo.nome_ficticio}</summary>
           <div className="mt-3">
             <ChecklistVisita key={alvo.id} f={alvo} compacto />
@@ -194,20 +198,23 @@ export default function Registrar({ alvo = null, aoTerminarAlvo }: Props) {
       )}
 
       {/* Etapas: o fluxo é de fato sequencial */}
-      <ol className="mb-6 flex flex-wrap gap-x-5 gap-y-2 text-sm" aria-label="Etapas do registro">
+      <ol className="mb-5 grid grid-cols-3 gap-2 text-[0.78rem] sm:mb-6 sm:text-sm" aria-label="Etapas do registro">
         {ETAPAS.map((nome, i) => {
           const feita = i < etapa || (i === 2 && sucesso)
           const atual = i === etapa && !feita
           return (
-            <li key={nome} className={`flex items-center gap-2 ${atual || feita ? 'text-floresta' : 'text-tinta-suave'}`} aria-current={atual ? 'step' : undefined}>
+            <li key={nome} className={`flex flex-col gap-1.5 ${atual || feita ? 'text-floresta' : 'text-tinta-suave'}`} aria-current={atual ? 'step' : undefined}>
+              <span className={`h-1.5 rounded-full ${feita ? 'bg-verde' : atual ? 'bg-floresta' : 'bg-linha'}`} aria-hidden="true" />
+              <span className="flex items-center gap-1.5 leading-tight">
               <span
-                className={`num flex size-6 items-center justify-center rounded-full text-xs font-bold ${
+                className={`num flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                   feita ? 'bg-verde text-white' : atual ? 'bg-floresta text-marfim' : 'bg-white text-tinta-suave ring-1 ring-linha'
                 }`}
               >
                 {feita ? <Check className="size-3.5" strokeWidth={3} aria-hidden="true" /> : i + 1}
               </span>
-              <span className={atual ? 'font-semibold' : ''}>{nome}</span>
+              <span className={atual ? 'font-bold' : 'font-medium'}>{nome}</span>
+              </span>
             </li>
           )
         })}
@@ -215,7 +222,7 @@ export default function Registrar({ alvo = null, aoTerminarAlvo }: Props) {
 
       <div className="grid items-start gap-5 lg:grid-cols-2">
         {/* Relato */}
-        <section aria-labelledby="t-relato" className="rounded-3xl bg-white p-5 ring-1 ring-linha sm:p-7">
+        <section aria-labelledby="t-relato" className="rounded-3xl bg-white shadow-cartao p-5 ring-1 ring-linha sm:p-7">
           <h2 id="t-relato" className="text-lg font-bold text-floresta">Conte a visita com suas palavras</h2>
 
           <div className="mt-5 flex flex-col items-center gap-3 rounded-2xl bg-salvia-claro px-4 py-6">
@@ -289,7 +296,7 @@ export default function Registrar({ alvo = null, aoTerminarAlvo }: Props) {
           )}
 
           {ficha ? (
-            <section ref={refFicha} aria-labelledby="t-ficha" className="scroll-mt-4 space-y-4 rounded-3xl bg-white p-5 ring-2 ring-verde/30 sm:p-7">
+            <section ref={refFicha} aria-labelledby="t-ficha" className="scroll-mt-4 space-y-4 rounded-3xl bg-white shadow-cartao p-5 ring-2 ring-verde/30 sm:p-7">
               <div>
                 <h2 id="t-ficha" className="text-lg font-bold text-floresta">Revise a ficha</h2>
                 <p className="mt-1 text-sm text-tinta-suave">Corrija o que for preciso. Nada é salvo antes da sua confirmação.</p>

@@ -166,7 +166,7 @@ export default function MapaBairros({ familias, aoVerBairro, inicial = null }: P
 
         <div className="space-y-4">
           {/* Bairro selecionado */}
-          <div aria-live="polite" className="rounded-3xl bg-white p-5 ring-1 ring-linha">
+          <div aria-live="polite" className="rounded-3xl bg-white shadow-cartao p-5 ring-1 ring-linha">
             {selecionado ? (
               <>
                 <h3 className="text-lg font-bold text-floresta">{selecionado}</h3>
@@ -217,7 +217,7 @@ export default function MapaBairros({ familias, aoVerBairro, inicial = null }: P
           </div>
 
           {/* Legenda */}
-          <ul className="space-y-1.5 rounded-3xl bg-white p-5 text-sm ring-1 ring-linha" aria-label="Legenda do mapa">
+          <ul className="space-y-1.5 rounded-3xl bg-white shadow-cartao p-5 text-sm ring-1 ring-linha" aria-label="Legenda do mapa">
             {(['alta', 'moderada', 'baixa', 'insuficiente'] as Classe[]).map((c) => (
               <li key={c} className="flex items-center gap-2.5">
                 <span className="h-3 w-5 rounded" style={{ background: COR_CLASSE[c], opacity: c === 'insuficiente' ? 0.6 : 0.85 }} aria-hidden="true" />
@@ -228,7 +228,7 @@ export default function MapaBairros({ familias, aoVerBairro, inicial = null }: P
 
           {/* Lista acessível dos bairros com dados */}
           {suficientes.length > 0 && (
-            <div className="rounded-3xl bg-white p-5 ring-1 ring-linha">
+            <div className="rounded-3xl bg-white shadow-cartao p-5 ring-1 ring-linha">
               <h3 className="text-sm font-bold text-floresta">Bairros com dados, do mais ao menos crítico</h3>
               <ol className="mt-2 space-y-1">
                 {suficientes.map((i) => (

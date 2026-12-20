@@ -2,7 +2,7 @@
 // O servidor transforma a pergunta numa consulta pré-definida (somente leitura) e monta a resposta
 // com os números do banco. A IA só ajuda a entender a pergunta. Nada aqui é decisão clínica.
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, Bot, Info, LoaderCircle, Route, SendHorizontal, ShieldCheck, Trash2, UserRound } from 'lucide-react'
+import { ArrowRight, Bot, Info, LoaderCircle, MapPin, Pill, Route, SendHorizontal, ShieldCheck, Trash2, UserRound, UsersRound } from 'lucide-react'
 import { listarFamilias, perguntarAssistente, type AcaoAssistente, type RespostaAssistente } from '../api'
 import { hojeDoServidor } from '../acompanhamento'
 import { novoRoteiro, organizar, salvarRoteiro, useRoteiro } from '../roteiro'
@@ -14,6 +14,14 @@ type Mensagem =
   | { de: 'acs'; texto: string }
   | { de: 'assistente'; resposta: RespostaAssistente }
   | { de: 'erro'; texto: string }
+
+// Perguntas em destaque na conversa vazia (cartões com ícone).
+const INICIO = [
+  { pergunta: 'Quais famílias precisam de retorno?', Icone: UsersRound },
+  { pergunta: 'Monte uma rota para as famílias prioritárias.', Icone: Route },
+  { pergunta: 'Qual bairro concentra mais pendências?', Icone: MapPin },
+  { pergunta: 'Quais famílias estão com medicamentos em falta?', Icone: Pill },
+]
 
 const SUGESTOES = [
   'Quem está há mais tempo sem visita?',
@@ -104,15 +112,36 @@ export default function Assistente({ aoAbrirFamilia }: { aoAbrirFamilia: (id: nu
         }
       />
 
-      <div className="flex min-h-[28rem] flex-col rounded-3xl bg-white ring-1 ring-linha">
+      <div className="flex min-h-[28rem] flex-col rounded-3xl bg-white shadow-cartao ring-1 ring-linha">
         <div className="flex-1 space-y-4 p-4 sm:p-6" aria-live="polite" aria-busy={carregando}>
           {conversa.length === 0 && (
-            <div className="py-4">
-              <p className="flex items-center gap-2 font-semibold text-floresta">
-                <Bot className="size-5 text-verde" aria-hidden="true" />
-                Olá! O que você quer saber sobre o território?
-              </p>
-              <p className="mt-1 text-sm text-tinta-suave">Toque numa sugestão ou escreva a sua pergunta. Dá para citar um bairro: "Quem está sem visita em Madureira?"</p>
+            <div className="py-1">
+              <div className="flex gap-2.5">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-floresta text-marfim" aria-hidden="true">
+                  <Bot className="size-5" />
+                </span>
+                <div className="rounded-2xl rounded-tl-md bg-salvia-claro px-4 py-3">
+                  <p className="font-bold text-floresta">Olá! Como posso ajudar hoje?</p>
+                  <p className="mt-0.5 text-sm text-tinta-suave">Pergunte sobre o território. Dá para citar um bairro: "Quem está sem visita em Madureira?"</p>
+                </div>
+              </div>
+              <ul className="mt-4 grid gap-2.5 sm:grid-cols-2" aria-label="Perguntas para começar">
+                {INICIO.map(({ pergunta, Icone }) => (
+                  <li key={pergunta}>
+                    <button
+                      onClick={() => perguntar(pergunta)}
+                      disabled={carregando}
+                      className="flex w-full items-center gap-3 rounded-2xl bg-white p-3.5 text-left text-[0.95rem] font-semibold text-floresta shadow-cartao ring-1 ring-linha transition-colors hover:ring-verde/50 disabled:opacity-50"
+                    >
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-salvia text-floresta" aria-hidden="true">
+                        <Icone className="size-5" />
+                      </span>
+                      <span className="flex-1">{pergunta}</span>
+                      <ArrowRight className="size-4 shrink-0 text-verde" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
 
@@ -150,7 +179,7 @@ export default function Assistente({ aoAbrirFamilia }: { aoAbrirFamilia: (id: nu
                 key={s}
                 onClick={() => perguntar(s)}
                 disabled={carregando}
-                className="shrink-0 rounded-full bg-salvia-claro px-3.5 py-2 text-sm font-semibold text-floresta ring-1 ring-linha hover:ring-verde/50 disabled:opacity-50"
+                className="shrink-0 rounded-full bg-white px-3.5 py-2 text-sm font-semibold text-floresta ring-1 ring-linha hover:ring-verde/50 disabled:opacity-50"
               >
                 {s}
               </button>
@@ -173,12 +202,12 @@ export default function Assistente({ aoAbrirFamilia }: { aoAbrirFamilia: (id: nu
               maxLength={300}
               autoComplete="off"
               placeholder="Ex.: Quais famílias de Madureira estão há mais de 45 dias sem visita?"
-              className="min-h-12 min-w-0 flex-1 rounded-2xl bg-marfim px-4 text-[0.95rem] ring-1 ring-linha focus:outline-2 focus:outline-verde"
+              className="min-h-12 min-w-0 flex-1 rounded-full bg-marfim px-5 text-[0.95rem] ring-1 ring-linha focus:outline-2 focus:outline-verde"
             />
             <button
               type="submit"
               disabled={carregando || !texto.trim()}
-              className="inline-flex min-h-12 items-center gap-1.5 rounded-2xl bg-floresta px-4 font-semibold text-marfim hover:bg-verde disabled:opacity-50"
+              className="inline-flex min-h-12 min-w-12 items-center justify-center gap-1.5 rounded-full bg-floresta px-4 font-semibold text-marfim hover:bg-verde disabled:opacity-50"
             >
               <SendHorizontal className="size-4.5" aria-hidden="true" />
               <span className="hidden sm:inline">Perguntar</span>

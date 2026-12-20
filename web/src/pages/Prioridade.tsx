@@ -42,7 +42,7 @@ export default function Prioridade({ aoAbrirFamilia }: Props) {
       />
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        <section aria-labelledby="t-regras" className="rounded-3xl bg-white p-5 ring-1 ring-linha sm:p-6">
+        <section aria-labelledby="t-regras" className="rounded-3xl bg-white shadow-cartao p-5 ring-1 ring-linha sm:p-6">
           <h2 id="t-regras" className="text-lg font-bold text-floresta">1. O que soma pontos</h2>
           <p className="mt-1 text-sm text-tinta-suave">Cada situação relatada na ficha soma pontos. Os pontos se acumulam.</p>
           <table className="mt-4 w-full text-left text-sm">
@@ -67,7 +67,7 @@ export default function Prioridade({ aoAbrirFamilia }: Props) {
         </section>
 
         <div className="space-y-6">
-          <section aria-labelledby="t-niveis" className="rounded-3xl bg-white p-5 ring-1 ring-linha sm:p-6">
+          <section aria-labelledby="t-niveis" className="rounded-3xl bg-white shadow-cartao p-5 ring-1 ring-linha sm:p-6">
             <h2 id="t-niveis" className="text-lg font-bold text-floresta">2. Como a soma vira nível</h2>
             <ul className="mt-3 space-y-2">
               {NIVEIS_PRIORIDADE.map((n) => (
@@ -78,7 +78,7 @@ export default function Prioridade({ aoAbrirFamilia }: Props) {
               ))}
             </ul>
           </section>
-          <section aria-labelledby="t-tempo" className="rounded-3xl bg-white p-5 ring-1 ring-linha sm:p-6">
+          <section aria-labelledby="t-tempo" className="rounded-3xl bg-white shadow-cartao p-5 ring-1 ring-linha sm:p-6">
             <h2 id="t-tempo" className="text-lg font-bold text-floresta">3. E o tempo sem visita?</h2>
             <p className="mt-2 text-sm leading-relaxed">
               A partir de <strong>{LIMITE_DIAS_PRIORIDADE} dias</strong> sem visita, a família ganha <strong>+1 ponto</strong>. Isso
@@ -115,7 +115,7 @@ export default function Prioridade({ aoAbrirFamilia }: Props) {
             </ul>
           </section>
 
-          <section aria-labelledby="t-qualquer" className="mt-8 rounded-3xl bg-white p-5 ring-1 ring-linha sm:p-6">
+          <section aria-labelledby="t-qualquer" className="mt-8 rounded-3xl bg-white shadow-cartao p-5 ring-1 ring-linha sm:p-6">
             <h2 id="t-qualquer" className="flex items-center gap-2 text-lg font-bold text-floresta">
               <Calculator className="size-5" aria-hidden="true" />
               Por que uma família recebeu esta classificação?
@@ -152,7 +152,7 @@ function Conta({ f, aoAbrir }: { f: Familia; aoAbrir: () => void }) {
   const c = pontuar(f, f.dias_sem_visita)
   const confere = c.pontos === f.prioridade && c.nivel === f.nivel
   return (
-    <div className="h-full rounded-3xl bg-white p-5 ring-1 ring-linha">
+    <div className="h-full rounded-3xl bg-white shadow-cartao p-5 ring-1 ring-linha">
       <div className="flex items-start justify-between gap-2">
         <p className="font-bold leading-snug">
           {f.nome_ficticio}

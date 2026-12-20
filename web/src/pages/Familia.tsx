@@ -55,7 +55,7 @@ export default function FamiliaDetalhe({ id, aoVoltar, aoRegistrarVisita }: Prop
       {voltar}
 
       {/* Cabeçalho da família */}
-      <header className="rounded-3xl bg-white p-5 ring-1 ring-linha sm:p-7">
+      <header className="rounded-3xl bg-white shadow-cartao p-5 ring-1 ring-linha sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-tinta-suave">Acompanhamento da família</p>
@@ -113,7 +113,7 @@ export default function FamiliaDetalhe({ id, aoVoltar, aoRegistrarVisita }: Prop
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <div className="space-y-6">
           {/* O que mudou */}
-          <section aria-labelledby="t-mudou" className="rounded-3xl bg-white p-5 ring-1 ring-linha sm:p-6">
+          <section aria-labelledby="t-mudou" className="rounded-3xl bg-white shadow-cartao p-5 ring-1 ring-linha sm:p-6">
             <h2 id="t-mudou" className="flex items-center gap-2 text-lg font-bold text-floresta">
               <TrendingUp className="size-5" aria-hidden="true" />
               O que mudou desde a visita anterior
@@ -174,7 +174,7 @@ export default function FamiliaDetalhe({ id, aoVoltar, aoRegistrarVisita }: Prop
           </section>
 
           {/* Linha do tempo */}
-          <section aria-labelledby="t-linha" className="rounded-3xl bg-white p-5 ring-1 ring-linha sm:p-6">
+          <section aria-labelledby="t-linha" className="rounded-3xl bg-white shadow-cartao p-5 ring-1 ring-linha sm:p-6">
             <h2 id="t-linha" className="flex items-center gap-2 text-lg font-bold text-floresta">
               <History className="size-5" aria-hidden="true" />
               Linha do tempo das visitas
@@ -217,12 +217,12 @@ export default function FamiliaDetalhe({ id, aoVoltar, aoRegistrarVisita }: Prop
         </div>
 
         <div className="space-y-6 lg:sticky lg:top-10">
-          <section aria-label="Checklist da próxima visita" className="rounded-3xl bg-white p-5 ring-2 ring-verde/30 sm:p-6">
+          <section aria-label="Checklist da próxima visita" className="rounded-3xl bg-white shadow-cartao p-5 ring-2 ring-verde/30 sm:p-6">
             <ChecklistVisita f={f} />
           </section>
 
           {/* Cadastro */}
-          <section aria-labelledby="t-cadastro" className="rounded-3xl bg-white p-5 ring-1 ring-linha sm:p-6">
+          <section aria-labelledby="t-cadastro" className="rounded-3xl bg-white shadow-cartao p-5 ring-1 ring-linha sm:p-6">
             <h2 id="t-cadastro" className="text-lg font-bold text-floresta">{ROTULO_COMPLETUDE[cad.estado]}</h2>
             {cad.faltando.length === 0 ? (
               <p className="mt-1 text-sm text-tinta-suave">Nome, idade, rua, bairro e resumo estão preenchidos.</p>
@@ -246,7 +246,7 @@ export default function FamiliaDetalhe({ id, aoVoltar, aoRegistrarVisita }: Prop
           </section>
 
           {/* Prioridade */}
-          <section aria-labelledby="t-motivos" className="rounded-3xl bg-white p-5 ring-1 ring-linha sm:p-6">
+          <section aria-labelledby="t-motivos" className="rounded-3xl bg-white shadow-cartao p-5 ring-1 ring-linha sm:p-6">
             <h2 id="t-motivos" className="text-lg font-bold text-floresta">
               Por que está em prioridade {f.nivel === 'alto' ? 'alta' : f.nivel === 'medio' ? 'média' : 'baixa'}
             </h2>

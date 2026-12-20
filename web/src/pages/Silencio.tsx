@@ -91,7 +91,7 @@ export default function Silencio({ aoVerBairro, bairro }: { aoVerBairro?: (bairr
       {/* Destaque: indicadores e devolutiva falada */}
       <section aria-labelledby="t-silencio" className="relative isolate overflow-hidden rounded-[1.75rem] bg-floresta text-marfim">
         <Curvas className="absolute inset-0 -z-10 size-full text-salvia/40" />
-        <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[1.25fr_1fr] lg:gap-10 lg:p-10">
+        <div className="grid grid-cols-1 gap-6 p-5 sm:p-8 lg:grid-cols-[1.25fr_1fr] lg:gap-10 lg:p-10">
           <div>
             <h1 id="t-silencio" className="text-[1.75rem] leading-tight font-bold tracking-[-0.02em] sm:text-[2.25rem]">
               Zonas de Silêncio
@@ -210,7 +210,7 @@ function CartaoRua({ r, posicao, familias }: { r: Rua; posicao: number; familias
   const pct = Math.round((r.silenciosas.length / r.total) * 100)
   const destaque = posicao === 1
   return (
-    <li className={`rounded-3xl bg-white p-5 sm:p-6 ${destaque ? 'ring-2 ring-floresta' : 'ring-1 ring-linha'}`}>
+    <li className={`rounded-3xl bg-white shadow-cartao p-5 sm:p-6 ${destaque ? 'ring-2 ring-floresta' : 'ring-1 ring-linha'}`}>
       <div className="grid gap-5 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] md:gap-8">
         <div>
           <div className="flex items-start gap-3">
