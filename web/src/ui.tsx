@@ -4,62 +4,16 @@ import type { ReactNode } from 'react'
 import type { Familia } from './api'
 import { curva } from './formato'
 
-// Marca: mapa do território (contorno orgânico) com pin, caminho, árvore e pessoas da comunidade.
-// sobreEscuro: versão para fundos verde-escuros (menu lateral): o símbolo vai dentro de um selo creme.
-export function Marca({ className = 'size-9', sobreEscuro = false }: { className?: string; sobreEscuro?: boolean }) {
-  // sobreEscuro: versão branca de traço, para o menu verde-escuro (mesmo estilo dos ícones do menu).
-  if (sobreEscuro) {
-    const branco = '#FBF6EC'
-    const pessoa = (x: number, y: number) => (
-      <g fill={branco}>
-        <circle cx={x} cy={y} r="2.3" />
-        <path d={`M${x - 3.4} ${y + 6.4}a3.4 3.4 0 0 1 6.8 0z`} />
-      </g>
-    )
-    return (
-      <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-        <path
-          d="M6.5 22c0-6.6 4.4-10 9.6-10.4 3.8-.3 6.2 1.4 10 .4 4.6-1.2 8.4-2.4 11.8.4 3.2 2.6 3.4 6.4 2.2 9.6-1 2.8.4 4.8.2 8-.4 5.6-5 9.4-11 9.6-4.6.2-6.8-1.8-11-1.6-4.4.2-8.2-.6-9.8-4.2-1.4-3.2.6-5.6-.6-8.6-.8-1.8-1.4-1.8-1.4-3.2z"
-          fill="none"
-          stroke={branco}
-          strokeWidth="2.4"
-          strokeLinejoin="round"
-        />
-        <path d="M9.5 33c5-1.2 7.6-6.6 13-7.4 5.6-.8 8.6 3 16.4-1" fill="none" stroke={branco} strokeOpacity="0.55" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="0.1 4.2" />
-        {pessoa(24.5, 16.6)}
-        {pessoa(33.4, 20.4)}
-        {pessoa(29.6, 29.2)}
-        {pessoa(19.6, 31.4)}
-        <path d="M16 2.2a5.6 5.6 0 0 0-5.6 5.6c0 4.2 5.6 10 5.6 10s5.6-5.8 5.6-10A5.6 5.6 0 0 0 16 2.2z" fill={branco} />
-        <circle cx="16" cy="7.8" r="2" fill="#1E3B30" />
-      </svg>
-    )
-  }
-  const contorno = '#1E3B30'
-  const pessoa = (x: number, y: number, cor: string) => (
-    <g fill={cor}>
-      <circle cx={x} cy={y} r="2.3" />
-      <path d={`M${x - 3.4} ${y + 6.4}a3.4 3.4 0 0 1 6.8 0z`} />
-    </g>
-  )
+// Marca: curvas de nível (território) em torno de um ponto (a pessoa cuidada).
+// sobreEscuro é aceito por compatibilidade: a marca é a mesma em qualquer fundo.
+export function Marca({ className = 'size-9' }: { className?: string; sobreEscuro?: boolean }) {
   return (
-    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-      <path
-        d="M6.5 22c0-6.6 4.4-10 9.6-10.4 3.8-.3 6.2 1.4 10 .4 4.6-1.2 8.4-2.4 11.8.4 3.2 2.6 3.4 6.4 2.2 9.6-1 2.8.4 4.8.2 8-.4 5.6-5 9.4-11 9.6-4.6.2-6.8-1.8-11-1.6-4.4.2-8.2-.6-9.8-4.2-1.4-3.2.6-5.6-.6-8.6-.8-1.8-1.4-1.8-1.4-3.2z"
-        fill="#FBF6EC"
-        stroke={contorno}
-        strokeWidth="2.6"
-        strokeLinejoin="round"
-      />
-      <path d="M9.5 33c5-1.2 7.6-6.6 13-7.4 5.6-.8 8.6 3 16.4-1" fill="none" stroke="#B7D3A8" strokeWidth="3" strokeLinecap="round" />
-      <rect x="12.4" y="25" width="1.4" height="4.4" rx=".7" fill="#1E3B30" />
-      <circle cx="13.1" cy="23.6" r="2.7" fill="#2F7D5B" />
-      {pessoa(24.5, 16.6, '#D9693F')}
-      {pessoa(33.4, 20.4, '#2F7D5B')}
-      {pessoa(29.6, 29.2, '#D9693F')}
-      {pessoa(19.6, 31.4, '#D9693F')}
-      <path d="M16 2.2a5.6 5.6 0 0 0-5.6 5.6c0 4.2 5.6 10 5.6 10s5.6-5.8 5.6-10A5.6 5.6 0 0 0 16 2.2z" fill={contorno} />
-      <circle cx="16" cy="7.8" r="2" fill="#FBF6EC" />
+    <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+      <rect width="40" height="40" rx="12" fill="#2D8063" />
+      {[15, 10.5, 6].map((r, i) => (
+        <path key={r} d={curva(20, 20.5, r, i * 0.6)} fill="none" stroke="#F6F4EC" strokeOpacity={0.5 + i * 0.25} strokeWidth="1.6" />
+      ))}
+      <circle cx="20" cy="20.5" r="2.6" fill="#D9A85B" />
     </svg>
   )
 }

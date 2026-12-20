@@ -59,7 +59,7 @@ export default function App() {
     <div className={`min-h-dvh transition-[padding] ${recolhido ? 'lg:pl-20' : 'lg:pl-68'}`}>
       {/* Navegação lateral (desktop), recolhível pelo botão de menu */}
       <aside
-        className={`nao-imprimir fixed inset-y-0 left-0 z-20 hidden flex-col overflow-x-hidden overflow-y-auto bg-floresta text-marfim transition-[width] lg:flex ${
+        className={`nao-imprimir sem-barra fixed inset-y-0 left-0 z-20 hidden flex-col overflow-x-hidden overflow-y-auto bg-floresta text-marfim transition-[width] lg:flex ${
           recolhido ? 'w-20' : 'w-68'
         }`}
       >
