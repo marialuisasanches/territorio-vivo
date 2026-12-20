@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { FileBarChart, HelpCircle, LayoutDashboard, Mic, Presentation, ShieldCheck, Waves } from 'lucide-react'
+import { useState } from 'react'
+import { FileBarChart, HelpCircle, LayoutDashboard, Mic, ShieldCheck, Waves } from 'lucide-react'
 import Registrar from './pages/Registrar'
 import Painel from './pages/Painel'
 import Silencio from './pages/Silencio'
@@ -23,23 +23,12 @@ type Aba = (typeof ABAS)[number]['id']
 const abaDa = (r: Rota): Aba | null =>
   r.tela === 'familia' ? 'painel' : r.tela === 'prioridade' ? null : r.tela
 
-// Modo apresentação: letras maiores para projetar em telão. Fica salvo no navegador.
-function useApresentacao() {
-  const [ativo, setAtivo] = useState(() => localStorage.getItem('tv-apresentacao') === '1')
-  useEffect(() => {
-    document.documentElement.classList.toggle('apresentacao', ativo)
-    localStorage.setItem('tv-apresentacao', ativo ? '1' : '0')
-  }, [ativo])
-  return [ativo, () => setAtivo((a) => !a)] as const
-}
-
 const AVISO = 'Protótipo com dados 100% fictícios. A IA organiza e sugere; a decisão é sempre da equipe de saúde.'
 
 export default function App() {
   const rota = useRota()
   const aba = abaDa(rota)
   const [alvo, setAlvo] = useState<Familia | null>(null) // família escolhida para registrar visita
-  const [apresentacao, alternarApresentacao] = useApresentacao()
 
   // Pela navegação principal, o registro começa sem família escolhida.
   function ir(id: Aba) {
@@ -91,14 +80,6 @@ export default function App() {
           >
             <HelpCircle className="size-4.5" aria-hidden="true" />
             Como funciona a prioridade?
-          </button>
-          <button
-            onClick={alternarApresentacao}
-            aria-pressed={apresentacao}
-            className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-marfim/75 transition-colors hover:bg-white/8 hover:text-marfim"
-          >
-            <Presentation className="size-4.5" aria-hidden="true" />
-            {apresentacao ? 'Sair do modo apresentação' : 'Modo apresentação'}
           </button>
         </div>
         <div className="mt-auto px-6 pb-7">

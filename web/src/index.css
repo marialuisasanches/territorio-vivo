@@ -24,11 +24,6 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Modo apresentação: tudo um pouco maior, para projetar em telão. */
-html.apresentacao {
-  font-size: 112.5%;
-}
-
 /* Impressão do relatório: só o conteúdo, sem navegação. */
 @media print {
   html { font-size: 90%; }
