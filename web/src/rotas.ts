@@ -4,7 +4,9 @@ import { useEffect, useState } from 'react'
 export type Rota =
   | { tela: 'registrar' }
   | { tela: 'painel'; bairro: string | null }
-  | { tela: 'silencio' }
+  | { tela: 'silencio'; bairro: string | null }
+  | { tela: 'rota' }
+  | { tela: 'assistente' }
   | { tela: 'relatorio' }
   | { tela: 'prioridade' }
   | { tela: 'familia'; id: number }
@@ -17,6 +19,9 @@ export function lerRota(hash = window.location.hash): Rota {
     case 'painel':
       return { tela: 'painel', bairro: q.get('bairro') || null }
     case 'silencio':
+      return { tela: 'silencio', bairro: q.get('bairro') || null }
+    case 'rota':
+    case 'assistente':
     case 'relatorio':
     case 'prioridade':
       return { tela: partes[0] }
@@ -31,6 +36,7 @@ export function lerRota(hash = window.location.hash): Rota {
 
 export function hashDe(r: Rota): string {
   if (r.tela === 'painel') return r.bairro ? `#/painel?bairro=${encodeURIComponent(r.bairro)}` : '#/painel'
+  if (r.tela === 'silencio') return r.bairro ? `#/silencio?bairro=${encodeURIComponent(r.bairro)}` : '#/silencio'
   if (r.tela === 'familia') return `#/familia/${r.id}`
   return `#/${r.tela}`
 }

@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { FileBarChart, HelpCircle, LayoutDashboard, Mic, ShieldCheck, Waves } from 'lucide-react'
+import { Bot, FileBarChart, HelpCircle, LayoutDashboard, Mic, Route, ShieldCheck, Waves } from 'lucide-react'
 import Registrar from './pages/Registrar'
 import Painel from './pages/Painel'
 import Silencio from './pages/Silencio'
 import FamiliaDetalhe from './pages/Familia'
 import Prioridade from './pages/Prioridade'
 import Relatorio from './pages/Relatorio'
+import RotaInteligente from './pages/Rota'
+import Assistente from './pages/Assistente'
 import { Marca } from './ui'
 import type { Familia } from './api'
 import { irPara, useRota, type Rota } from './rotas'
@@ -13,6 +15,8 @@ import { irPara, useRota, type Rota } from './rotas'
 const ABAS = [
   { id: 'registrar', nome: 'Registrar visita', curto: 'Registrar', Icone: Mic },
   { id: 'painel', nome: 'Painel', curto: 'Painel', Icone: LayoutDashboard },
+  { id: 'rota', nome: 'Rota Inteligente', curto: 'Rota', Icone: Route },
+  { id: 'assistente', nome: 'Assistente Territorial', curto: 'Assistente', Icone: Bot },
   { id: 'silencio', nome: 'Zonas de Silêncio', curto: 'Silêncio', Icone: Waves },
   { id: 'relatorio', nome: 'Relatório do território', curto: 'Relatório', Icone: FileBarChart },
 ] as const
@@ -33,7 +37,7 @@ export default function App() {
   // Pela navegação principal, o registro começa sem família escolhida.
   function ir(id: Aba) {
     setAlvo(null)
-    irPara(id === 'painel' ? { tela: 'painel', bairro: null } : { tela: id })
+    irPara(id === 'painel' || id === 'silencio' ? { tela: id, bairro: null } : { tela: id })
   }
   function registrarPara(f: Familia) {
     irPara({ tela: 'registrar' })
@@ -130,7 +134,11 @@ export default function App() {
             aoAbrirFamilia={abrirFamilia}
           />
         )}
-        {rota.tela === 'silencio' && <Silencio aoVerBairro={(b) => irPara({ tela: 'painel', bairro: b })} />}
+        {rota.tela === 'silencio' && <Silencio key={rota.bairro ?? ''} bairro={rota.bairro} aoVerBairro={(b) => irPara({ tela: 'painel', bairro: b })} />}
+        {rota.tela === 'rota' && (
+          <RotaInteligente aoAbrirFamilia={abrirFamilia} aoRegistrarVisita={registrarPara} aoVerBairro={(b) => irPara({ tela: 'silencio', bairro: b })} />
+        )}
+        {rota.tela === 'assistente' && <Assistente aoAbrirFamilia={abrirFamilia} />}
         {rota.tela === 'relatorio' && <Relatorio aoVerBairro={(b) => irPara({ tela: 'painel', bairro: b })} aoAbrirFamilia={abrirFamilia} />}
         {rota.tela === 'prioridade' && <Prioridade aoAbrirFamilia={abrirFamilia} />}
         {rota.tela === 'familia' && (
@@ -143,7 +151,7 @@ export default function App() {
         aria-label="Principal"
         className="nao-imprimir fixed inset-x-0 bottom-0 z-20 border-t border-linha bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgba(23,76,59,0.08)] backdrop-blur lg:hidden"
       >
-        <div className="mx-auto grid max-w-lg grid-cols-4">
+        <div className="mx-auto grid max-w-xl grid-cols-6">
           {ABAS.map(({ id, curto, Icone }) => {
             const ativa = aba === id
             return (
@@ -151,12 +159,12 @@ export default function App() {
                 key={id}
                 onClick={() => ir(id)}
                 aria-current={ativa ? 'page' : undefined}
-                className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold ${
+                className={`flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 text-[0.68rem] font-semibold sm:text-xs ${
                   ativa ? 'text-floresta' : 'text-tinta-suave'
                 }`}
               >
                 <span
-                  className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${
+                  className={`flex h-8 w-11 items-center justify-center rounded-full transition-colors ${
                     ativa ? 'bg-salvia' : ''
                   }`}
                 >

@@ -17,13 +17,13 @@ import {
   type IndicadorBairro,
 } from '../mapaBairros'
 
-type Props = { familias: Familia[]; aoVerBairro?: (bairro: string) => void }
+type Props = { familias: Familia[]; aoVerBairro?: (bairro: string) => void; inicial?: string | null }
 
 const pct = (x: number) => `${Math.round(x * 100)}%`
 
-export default function MapaBairros({ familias, aoVerBairro }: Props) {
+export default function MapaBairros({ familias, aoVerBairro, inicial = null }: Props) {
   const [filtro, setFiltro] = useState<Filtro>('30')
-  const [selecionado, setSelecionado] = useState<string | null>(null)
+  const [selecionado, setSelecionado] = useState<string | null>(inicial)
   const [erroMapa, setErroMapa] = useState('')
   const elMapa = useRef<HTMLDivElement>(null)
   const camada = useRef<L.GeoJSON | null>(null)
@@ -78,6 +78,7 @@ export default function MapaBairros({ familias, aoVerBairro }: Props) {
         // Enquadra exatamente o município, qualquer que seja o tamanho da tela.
         mapa.invalidateSize()
         mapa.fitBounds(camada.current.getBounds(), { padding: [6, 6] })
+        if (inicial) elMapa.current?.closest('section')?.scrollIntoView({ block: 'start' })
       })
       .catch(() => setErroMapa('Não foi possível carregar os limites dos bairros. Confira a conexão e recarregue a página.'))
 

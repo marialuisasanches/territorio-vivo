@@ -48,7 +48,7 @@ function Legenda({ claro = false }: { claro?: boolean }) {
   )
 }
 
-export default function Silencio({ aoVerBairro }: { aoVerBairro?: (bairro: string) => void }) {
+export default function Silencio({ aoVerBairro, bairro }: { aoVerBairro?: (bairro: string) => void; bairro?: string | null }) {
   const [familias, setFamilias] = useState<Familia[]>([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
@@ -176,7 +176,7 @@ export default function Silencio({ aoVerBairro }: { aoVerBairro?: (bairro: strin
       </section>
 
       <Suspense fallback={<Carregando texto="Carregando o mapa dos bairros…" />}>
-        <MapaBairros familias={familias} aoVerBairro={aoVerBairro} />
+        <MapaBairros familias={familias} aoVerBairro={aoVerBairro} inicial={bairro ?? null} />
       </Suspense>
 
       {/* Ruas */}

@@ -93,3 +93,32 @@ export const marcarChecklist = (visita_id: number, chave: string, concluido: boo
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ visita_id, chave, concluido }),
   })
+
+// Assistente Territorial: a pergunta vira uma consulta pré-definida no banco (somente leitura).
+// A IA só interpreta a pergunta; números, nomes e textos da resposta vêm da consulta.
+export type AcaoAssistente =
+  | { tipo: 'rota'; rotulo: string; ids: number[]; origem: string }
+  | { tipo: 'painel' | 'mapa'; rotulo: string; bairro: string }
+  | { tipo: 'silencio' | 'relatorio' | 'prioridade'; rotulo: string }
+
+export type ItemAssistente = { id: number; nome: string; rua: string; bairro: string | null; dias: number; nivel: Familia['nivel']; motivo: string }
+
+export type RespostaAssistente = {
+  intencao: string
+  interpretacao: 'ia' | 'regras'
+  entendi: string
+  texto: string
+  itens: ItemAssistente[]
+  total: number | null
+  indicadores: { rotulo: string; valor: number | string; detalhe?: string; tom?: 'alerta' | 'atencao' | 'neutro'; bairro?: string }[]
+  acoes: AcaoAssistente[]
+  notas: string[]
+  data_referencia: string
+}
+
+export const perguntarAssistente = (pergunta: string) =>
+  req<RespostaAssistente>('assistente.php', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pergunta }),
+  })

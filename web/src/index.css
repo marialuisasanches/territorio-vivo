@@ -24,6 +24,25 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Marcador numerado da Rota Inteligente (centro do bairro). */
+.marcador-rota {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  min-width: 2rem;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: #174c3b;
+  color: #f6f4ec;
+  font: 700 0.8rem/1 var(--font-sans);
+  white-space: nowrap;
+  box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
 /* Impressão do relatório: só o conteúdo, sem navegação. */
 @media print {
   html { font-size: 90%; }
