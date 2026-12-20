@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS familias (
   nome_ficticio VARCHAR(120) NOT NULL,
   idade INT NULL,
   rua VARCHAR(160) NOT NULL DEFAULT '',
+  bairro VARCHAR(60) NULL DEFAULT NULL, -- bairro oficial (IPP); NULL = não atribuído
   mora_sozinho TINYINT(1) NOT NULL DEFAULT 0,
   sem_medicamento TINYINT(1) NOT NULL DEFAULT 0,
   sintoma VARCHAR(200) NOT NULL DEFAULT '',

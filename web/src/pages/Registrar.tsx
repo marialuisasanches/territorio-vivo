@@ -1,12 +1,17 @@
-import { useRef, useState } from 'react'
-import { Check, CheckCircle2, ClipboardList, Info, LoaderCircle, Mic, Square } from 'lucide-react'
-import { extrairFicha, salvarFamilia, type Ficha } from '../api'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Check, CheckCircle2, ClipboardList, Info, LoaderCircle, Mic, Square, Users } from 'lucide-react'
+import { ErroApi, extrairFicha, listarFamilias, salvarFamilia, type Destino, type Familia, type Ficha } from '../api'
+import { candidatasPara, emSilencio } from '../territorio'
+import { BAIRROS_RIO } from '../bairros'
+import { dataCurta, textoDias } from '../formato'
 import { Cabecalho } from '../ui'
 
-// Web Speech API: transcricao feita no navegador, sem custo e sem enviar audio ao servidor
+// Web Speech API: transcrição feita no navegador, sem custo e sem enviar áudio ao servidor
 const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
 
 const ETAPAS = ['Conte a visita', 'Revise a ficha', 'Salve no território']
+
+const BAIRROS_ORDENADOS = [...BAIRROS_RIO].sort((a, b) => a.localeCompare(b, 'pt-BR'))
 
 export default function Registrar() {
   const [texto, setTexto] = useState('')
@@ -18,6 +23,32 @@ export default function Registrar() {
   const [sucesso, setSucesso] = useState(false)
   const rec = useRef<any>(null)
   const refFicha = useRef<HTMLElement>(null)
+
+  // Identificação da família: o sistema sugere, o ACS escolhe.
+  const [familias, setFamilias] = useState<Familia[]>([])
+  const [extraida, setExtraida] = useState<Ficha | null>(null) // ficha como a IA organizou
+  const [destino, setDestino] = useState<number | 'nova' | null>(null) // id da família existente ou 'nova'
+
+  useEffect(() => {
+    listarFamilias().then(setFamilias).catch(() => setFamilias([]))
+  }, [])
+
+  const candidatas = useMemo(() => (ficha ? candidatasPara(ficha, familias) : []), [ficha, familias])
+  const escolhida = typeof destino === 'number' ? familias.find((f) => f.id === destino) : undefined
+  const precisaEscolher = candidatas.length > 0 && destino === null
+
+  // Ao escolher uma família existente, nome e rua passam a ser os do cadastro (evita "Rua Das Flores" x "Flores").
+  function escolher(d: number | 'nova') {
+    if (!ficha) return
+    if (d === 'nova') {
+      setFicha({ ...ficha, nome_ficticio: extraida?.nome_ficticio ?? ficha.nome_ficticio, rua: extraida?.rua ?? ficha.rua })
+    } else {
+      const fam = familias.find((f) => f.id === d)
+      if (!fam) return
+      setFicha({ ...ficha, nome_ficticio: fam.nome_ficticio, rua: fam.rua || ficha.rua, idade: ficha.idade ?? fam.idade, bairro: ficha.bairro || fam.bairro || null })
+    }
+    setDestino(d)
+  }
 
   function avisar(m: string, ok = false) {
     setMsg(m)
@@ -69,7 +100,10 @@ export default function Registrar() {
     setCarregando(true)
     avisar('')
     try {
-      setFicha(await extrairFicha(texto))
+      const nova = await extrairFicha(texto)
+      setFicha(nova)
+      setExtraida(nova)
+      setDestino(null)
       // No celular a ficha fica abaixo do relato: leva a pessoa até ela.
       requestAnimationFrame(() => refFicha.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
     } catch (e) {
@@ -82,12 +116,27 @@ export default function Registrar() {
   async function salvar() {
     if (!ficha) return
     setSalvando(true)
+    const alvo: Destino = typeof destino === 'number' ? { familia_id: destino } : destino === 'nova' ? { nova_familia: true } : {}
+    const antes = escolhida
     try {
-      await salvarFamilia(ficha)
-      avisar('Ficha salva. Veja no Painel.', true)
+      const r = await salvarFamilia(ficha, alvo)
+      if (r.acao === 'atualizada') {
+        const saiu = antes && emSilencio(antes) ? ` Estava ${textoDias(antes.dias_sem_visita)} sem visita e saiu da Zona de Silêncio.` : ''
+        avisar(`Visita registrada para ${ficha.nome_ficticio}. A última visita agora é hoje.${saiu}`, true)
+      } else {
+        avisar('Nova família cadastrada. Veja no Painel.', true)
+      }
       setFicha(null)
+      setExtraida(null)
+      setDestino(null)
       setTexto('')
+      listarFamilias().then(setFamilias).catch(() => {})
     } catch (e) {
+      if (e instanceof ErroApi && e.status === 409) {
+        // O servidor achou uma provável duplicata: recarrega a lista para mostrar as candidatas.
+        setFamilias(await listarFamilias().catch(() => familias))
+        setDestino(null)
+      }
       avisar((e as Error).message)
     } finally {
       setSalvando(false)
@@ -207,6 +256,88 @@ export default function Registrar() {
                 <h2 id="t-ficha" className="text-lg font-bold text-floresta">Revise a ficha</h2>
                 <p className="mt-1 text-sm text-tinta-suave">Corrija o que for preciso. Nada é salvo antes da sua confirmação.</p>
               </div>
+
+              {/* Identificação: família já cadastrada ou nova */}
+              <div role="radiogroup" aria-labelledby="t-familia" className="rounded-2xl bg-salvia-claro p-4">
+                <p id="t-familia" className="flex items-center gap-2 font-bold text-floresta">
+                  <Users className="size-4.5" aria-hidden="true" />
+                  {candidatas.length ? 'Esta família já está cadastrada?' : 'Família visitada'}
+                </p>
+                <p className="mt-1 text-sm text-tinta-suave">
+                  {candidatas.length
+                    ? `Encontramos ${candidatas.length === 1 ? '1 cadastro' : `${candidatas.length} cadastros`} com nome parecido. Confira idade e rua: pode ser outra pessoa com o mesmo nome.`
+                    : escolhida
+                      ? 'A visita será registrada na família escolhida.'
+                      : 'Nenhum cadastro com esse nome. Ao salvar, será criada uma família nova.'}
+                </p>
+
+                {candidatas.length > 0 && (
+                  <div className="mt-3 space-y-2">
+                    {candidatas.map(({ familia: f, mesmaRua }) => (
+                      <label
+                        key={f.id}
+                        className={`flex cursor-pointer gap-3 rounded-xl bg-white p-3 ring-1 transition-colors ${destino === f.id ? 'ring-2 ring-verde' : 'ring-linha hover:ring-verde/50'}`}
+                      >
+                        <input type="radio" name="familia" className="mt-1 size-4 shrink-0 accent-verde" checked={destino === f.id} onChange={() => escolher(f.id)} />
+                        <span className="min-w-0 text-sm">
+                          <span className="font-semibold text-tinta">
+                            {f.nome_ficticio}
+                            {f.idade ? `, ${f.idade} anos` : ''}
+                          </span>
+                          <span className="block text-tinta-suave">
+                            {f.rua || 'Rua não informada'}
+                            {mesmaRua ? ' (mesma rua)' : ' (outra rua)'} · última visita {textoDias(f.dias_sem_visita)}
+                            {emSilencio(f) && <span className="font-semibold text-alerta"> · em silêncio</span>}
+                          </span>
+                          {f.resumo && <span className="mt-0.5 block truncate text-xs text-tinta-suave">{f.resumo}</span>}
+                        </span>
+                      </label>
+                    ))}
+                    <label
+                      className={`flex cursor-pointer items-center gap-3 rounded-xl bg-white p-3 text-sm font-semibold ring-1 transition-colors ${destino === 'nova' ? 'ring-2 ring-verde' : 'ring-linha hover:ring-verde/50'}`}
+                    >
+                      <input type="radio" name="familia" className="size-4 shrink-0 accent-verde" checked={destino === 'nova'} onChange={() => escolher('nova')} />
+                      Não é nenhuma destas: é uma família nova
+                    </label>
+                  </div>
+                )}
+
+                {familias.length > 0 && (
+                  <label className="mt-3 block text-sm text-tinta-suave">
+                    {candidatas.length ? 'Ou escolha outra família cadastrada' : 'A família já é cadastrada com outro nome? Escolha aqui'}
+                    <select
+                      className="mt-1 w-full rounded-xl border border-linha bg-white px-3 py-2.5 text-sm text-tinta"
+                      value={typeof destino === 'number' && !candidatas.some((c) => c.familia.id === destino) ? destino : ''}
+                      onChange={(e) => (e.target.value ? escolher(Number(e.target.value)) : escolher('nova'))}
+                    >
+                      <option value="">{candidatas.length ? 'Selecione…' : 'Família nova'}</option>
+                      {[...familias]
+                        .sort((a, b) => a.nome_ficticio.localeCompare(b.nome_ficticio, 'pt-BR'))
+                        .map((f) => (
+                          <option key={f.id} value={f.id}>
+                            {f.nome_ficticio}
+                            {f.idade ? `, ${f.idade}` : ''} ({f.rua || 'sem rua'})
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                )}
+
+                {escolhida && (
+                  <p className="mt-3 rounded-xl bg-white p-3 text-xs leading-relaxed text-tinta-suave ring-1 ring-linha">
+                    <span className="font-semibold text-tinta">Ficha anterior ({dataCurta(escolhida.ultima_visita)}):</span>{' '}
+                    {[
+                      escolhida.mora_sozinho && 'mora sozinho(a)',
+                      escolhida.sem_medicamento && 'sem medicamento',
+                      escolhida.vacina_atrasada && 'vacina atrasada',
+                      escolhida.sintoma && `sintoma: ${escolhida.sintoma}`,
+                    ]
+                      .filter(Boolean)
+                      .join(', ') || 'nenhuma situação marcada'}
+                    . {escolhida.resumo} Os dados revisados abaixo substituem a ficha anterior.
+                  </p>
+                )}
+              </div>
               <label className={rotulo}>
                 Nome (fictício)
                 <input className={campo} value={ficha.nome_ficticio} onChange={(e) => setFicha({ ...ficha, nome_ficticio: e.target.value })} />
@@ -221,6 +352,24 @@ export default function Registrar() {
                   <input className={campo} value={ficha.rua} onChange={(e) => setFicha({ ...ficha, rua: e.target.value })} />
                 </label>
               </div>
+              <label className={rotulo}>
+                Bairro <span className="font-normal text-tinta-suave">(Rio de Janeiro, opcional)</span>
+                <select
+                  className={`${campo} appearance-auto`}
+                  value={ficha.bairro ?? ''}
+                  onChange={(e) => setFicha({ ...ficha, bairro: e.target.value || null })}
+                >
+                  <option value="">Não informado</option>
+                  {BAIRROS_ORDENADOS.map((b) => (
+                    <option key={b} value={b}>
+                      {b}
+                    </option>
+                  ))}
+                </select>
+                <span className="mt-1 block text-xs font-normal text-tinta-suave">
+                  Lista oficial do Instituto Pereira Passos. Usado só no mapa agregado por bairro.
+                </span>
+              </label>
               <label className={rotulo}>
                 Sintoma relatado
                 <input className={campo} value={ficha.sintoma} onChange={(e) => setFicha({ ...ficha, sintoma: e.target.value })} />
@@ -267,9 +416,12 @@ export default function Registrar() {
                   onChange={(e) => setFicha({ ...ficha, resumo: e.target.value })}
                 />
               </label>
+              {precisaEscolher && (
+                <p className="text-sm font-semibold text-mostarda-texto">Escolha acima se é uma família já cadastrada ou uma família nova.</p>
+              )}
               <button
                 onClick={salvar}
-                disabled={salvando}
+                disabled={salvando || precisaEscolher}
                 className="flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-verde px-5 text-base font-bold text-white transition-colors hover:bg-floresta disabled:opacity-50"
               >
                 {salvando ? (
@@ -277,7 +429,7 @@ export default function Registrar() {
                 ) : (
                   <Check className="size-5" strokeWidth={2.6} aria-hidden="true" />
                 )}
-                Confirmar e salvar
+                {escolhida ? 'Confirmar visita nesta família' : 'Confirmar e salvar'}
               </button>
             </section>
           ) : (

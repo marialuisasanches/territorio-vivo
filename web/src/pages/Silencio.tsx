@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { CalendarClock, ChevronDown, Square, TriangleAlert, Volume2 } from 'lucide-react'
 import { listarFamilias, type Familia } from '../api'
 import { LIMITE_SILENCIO, emSilencio, falar, ruasEmSilencio, textoDevolutiva, type Rua } from '../territorio'
 import { Carregando, Curvas, Erro, SeloNivel } from '../ui'
+
+// O mapa (Leaflet + limites dos bairros) só é baixado quando esta tela abre.
+const MapaBairros = lazy(() => import('./MapaBairros'))
 
 // Cores por estado (silêncio com prioridade alta, silêncio, visita recente), em fundo claro ou escuro.
 const TONS = {
@@ -171,6 +174,10 @@ export default function Silencio() {
           </div>
         </div>
       </section>
+
+      <Suspense fallback={<Carregando texto="Carregando o mapa dos bairros…" />}>
+        <MapaBairros familias={familias} />
+      </Suspense>
 
       {/* Ruas */}
       <section aria-labelledby="t-ruas" className="mt-10">

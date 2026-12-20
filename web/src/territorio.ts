@@ -1,5 +1,5 @@
 // Análises do território feitas no navegador, com regras simples e explicáveis (sem IA).
-import type { Familia } from './api'
+import type { Familia, Ficha } from './api'
 
 export const LIMITE_SILENCIO = 30
 
@@ -121,4 +121,43 @@ export function falar(texto: string, aoTerminar?: () => void): boolean {
   u.onerror = () => aoTerminar?.()
   window.speechSynthesis.speak(u)
   return true
+}
+
+// ---------------------------------------------------------------------------
+// Identificação de famílias já cadastradas (mesmas regras de api/lib/identidade.php).
+// O sistema só sugere candidatas; quem confirma se é a mesma família é o ACS.
+
+const semAcentos = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+
+const PALAVRAS_RUA = new Set(['rua', 'r', 'avenida', 'av', 'travessa', 'tv', 'trav', 'beco', 'alameda', 'al',
+  'estrada', 'est', 'praca', 'largo', 'vila', 'viela', 'rodovia', 'da', 'das', 'do', 'dos', 'de', 'e'])
+const PALAVRAS_NOME = new Set(['dona', 'seu', 'sr', 'sra', 'senhor', 'senhora', 'familia', 'da', 'das', 'do', 'dos', 'de'])
+
+const palavras = (s: string, permitido: RegExp, ignorar: Set<string>) =>
+  semAcentos(s).replace(permitido, ' ').split(' ').filter((p) => p && !ignorar.has(p))
+
+// "Rua Das Flores" -> "flores"
+export const chaveRua = (rua: string) => palavras(rua, /[^a-z0-9 ]+/g, PALAVRAS_RUA).join(' ')
+
+// "Tereza Cristina" -> "teresa"; "Não informado" -> "" (sem comparação por nome)
+export function chaveNome(nome: string): string {
+  const [p] = palavras(nome, /[^a-z ]+/g, PALAVRAS_NOME)
+  if (!p || p === 'nao') return ''
+  return p
+    .replace(/ph/g, 'f').replace(/y/g, 'i').replace(/w/g, 'v').replace(/z/g, 's')
+    .replace(/(?<![cln])h/g, '') // h mudo
+    .replace(/(.)\1+/g, '$1') // letras dobradas
+}
+
+export type Candidata = { familia: Familia; mesmaRua: boolean }
+
+// Famílias com o mesmo nome; as da mesma rua aparecem primeiro.
+export function candidatasPara(ficha: Ficha, familias: Familia[]): Candidata[] {
+  const kn = chaveNome(ficha.nome_ficticio)
+  if (!kn) return []
+  const kr = chaveRua(ficha.rua)
+  return familias
+    .filter((f) => chaveNome(f.nome_ficticio) === kn)
+    .map((f) => ({ familia: f, mesmaRua: kr !== '' && chaveRua(f.rua) === kr }))
+    .sort((a, b) => Number(b.mesmaRua) - Number(a.mesmaRua) || a.familia.dias_sem_visita - b.familia.dias_sem_visita)
 }

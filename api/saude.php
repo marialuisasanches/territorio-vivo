@@ -15,6 +15,7 @@ if ($r['config']) {
   try {
     $r['banco'] = 'ok';
     $r['familias'] = (int)db()->query('SELECT COUNT(*) FROM familias')->fetchColumn();
+    $r['coluna_bairro'] = tem_coluna_bairro(); // false = falta rodar migracao_bairro.sql
   } catch (PDOException $e) {
     $r['banco'] = 'erro: ' . $e->getMessage(); // a mensagem do PDO não inclui a senha
   }

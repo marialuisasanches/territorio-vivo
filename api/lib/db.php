@@ -13,3 +13,18 @@ function db(): PDO {
   }
   return $pdo;
 }
+
+// A coluna bairro chega por migração (migracao_bairro.sql). Enquanto ela não existir
+// no banco, os endpoints continuam funcionando como antes, só sem o bairro.
+function tem_coluna_bairro(): bool {
+  static $tem = null;
+  if ($tem === null) $tem = (bool)db()->query("SHOW COLUMNS FROM familias LIKE 'bairro'")->fetch();
+  return $tem;
+}
+
+// Só aceita nomes da lista oficial de bairros; qualquer outro valor vira NULL.
+function bairro_valido($b): ?string {
+  require_once __DIR__ . '/bairros.php';
+  $b = trim((string)($b ?? ''));
+  return in_array($b, BAIRROS_RIO, true) ? $b : null;
+}

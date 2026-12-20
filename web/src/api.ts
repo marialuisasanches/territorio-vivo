@@ -5,6 +5,7 @@ export type Ficha = {
   nome_ficticio: string
   idade: number | null
   rua: string
+  bairro?: string | null // bairro oficial do Rio (IPP); ausente/null = não atribuído
   mora_sozinho: boolean
   sem_medicamento: boolean
   sintoma: string
@@ -21,10 +22,21 @@ export type Familia = Ficha & {
   motivos: string[]
 }
 
+// Erro da API com o código HTTP e o corpo da resposta (ex.: 409 traz as famílias candidatas).
+export class ErroApi extends Error {
+  status: number
+  dados: any
+  constructor(mensagem: string, status: number, dados: any) {
+    super(mensagem)
+    this.status = status
+    this.dados = dados
+  }
+}
+
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   const r = await fetch(`${BASE}/${path}`, init)
   const data = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(data.erro ?? `Erro ${r.status}`)
+  if (!r.ok) throw new ErroApi(data.erro ?? `Erro ${r.status}`, r.status, data)
   return data as T
 }
 
@@ -35,11 +47,22 @@ export const extrairFicha = (texto: string) =>
     body: JSON.stringify({ texto }),
   })
 
-export const salvarFamilia = (f: Ficha) =>
-  req<{ id: number }>('salvar.php', {
+// Para onde vai a visita: família existente (familia_id) ou família nova confirmada pelo ACS.
+export type Destino = { familia_id: number } | { nova_familia: true } | Record<string, never>
+
+export const salvarFamilia = (f: Ficha, destino: Destino = {}) =>
+  req<{ id: number; acao: 'criada' | 'atualizada' }>('salvar.php', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(f),
+    body: JSON.stringify({ ...f, ...destino }),
   })
 
 export const listarFamilias = () => req<Familia[]>('listar.php')
+
+// Atribui (ou remove, com bairro vazio) o bairro oficial de uma família. Não altera a última visita.
+export const atribuirBairro = (id: number, bairro: string) =>
+  req<{ id: number; bairro: string | null }>('bairro.php', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, bairro }),
+  })

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { CalendarClock, Lightbulb, MapPin, Users } from 'lucide-react'
-import { listarFamilias, type Familia } from '../api'
+import { CalendarClock, Check, Lightbulb, LoaderCircle, Map as IconeMapa, MapPin, Users } from 'lucide-react'
+import { atribuirBairro, listarFamilias, type Familia } from '../api'
+import { BAIRROS_RIO } from '../bairros'
 import { LIMITE_SILENCIO, emSilencio, padroesDoTerritorio } from '../territorio'
 import { dataCurta, textoDias } from '../formato'
 import { Cabecalho, Carregando, Erro, SeloNivel } from '../ui'
@@ -142,7 +143,12 @@ export default function Painel() {
                 </h2>
                 <ul className="mt-3 space-y-3">
                   {grupo.map((f) => (
-                    <CartaoFamilia key={f.id} f={f} trilho={n.trilho} />
+                    <CartaoFamilia
+                      key={f.id}
+                      f={f}
+                      trilho={n.trilho}
+                      aoMudarBairro={(bairro) => setItens((xs) => xs.map((x) => (x.id === f.id ? { ...x, bairro } : x)))}
+                    />
                   ))}
                 </ul>
               </section>
@@ -159,7 +165,57 @@ export default function Painel() {
   )
 }
 
-function CartaoFamilia({ f, trilho }: { f: Familia; trilho: string }) {
+const BAIRROS_ORDENADOS = [...BAIRROS_RIO].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+
+// Atribuição manual do bairro oficial (para o mapa). Não altera a data da última visita.
+function SeletorBairro({ f, aoMudar }: { f: Familia; aoMudar: (b: string | null) => void }) {
+  const [estado, setEstado] = useState<'' | 'salvando' | 'salvo'>('')
+  const [erro, setErro] = useState('')
+  async function mudar(valor: string) {
+    setEstado('salvando')
+    setErro('')
+    try {
+      const r = await atribuirBairro(f.id, valor)
+      aoMudar(r.bairro)
+      setEstado('salvo')
+    } catch (e) {
+      setErro((e as Error).message)
+      setEstado('')
+    }
+  }
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+      <label className="flex items-center gap-2 text-xs font-semibold text-tinta-suave">
+        <IconeMapa className="size-3.5" aria-hidden="true" />
+        Bairro
+        <select
+          value={f.bairro ?? ''}
+          disabled={estado === 'salvando'}
+          onChange={(e) => mudar(e.target.value)}
+          className="max-w-[14rem] rounded-lg border border-linha bg-white px-2 py-1.5 text-sm font-medium text-tinta focus:border-verde disabled:opacity-60"
+        >
+          <option value="">Não atribuído</option>
+          {BAIRROS_ORDENADOS.map((b) => (
+            <option key={b} value={b}>
+              {b}
+            </option>
+          ))}
+        </select>
+      </label>
+      <span aria-live="polite" className="text-xs">
+        {estado === 'salvando' && <LoaderCircle className="size-3.5 animate-spin text-verde motion-reduce:animate-none" aria-label="Salvando" />}
+        {estado === 'salvo' && (
+          <span className="inline-flex items-center gap-1 text-verde">
+            <Check className="size-3.5" aria-hidden="true" /> Bairro salvo
+          </span>
+        )}
+        {erro && <span className="text-alerta">{erro}</span>}
+      </span>
+    </div>
+  )
+}
+
+function CartaoFamilia({ f, trilho, aoMudarBairro }: { f: Familia; trilho: string; aoMudarBairro: (b: string | null) => void }) {
   const silencio = emSilencio(f)
   return (
     <li
@@ -197,6 +253,7 @@ function CartaoFamilia({ f, trilho }: { f: Familia; trilho: string }) {
             </li>
           ))}
         </ul>
+        <SeletorBairro f={f} aoMudar={aoMudarBairro} />
       </div>
     </li>
   )

@@ -67,3 +67,19 @@ body {
     animation: none;
   }
 }
+
+/* Mapa: fundo do OpenStreetMap mais discreto para o coroplético se destacar. */
+.mapa-territorio {
+  font-family: var(--font-sans);
+}
+.mapa-territorio .leaflet-tile-pane {
+  filter: saturate(0.35) sepia(0.12) brightness(1.04);
+}
+.mapa-territorio .leaflet-control-zoom a {
+  color: var(--color-floresta);
+}
+.tooltip-bairro {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  color: var(--color-tinta);
+}
