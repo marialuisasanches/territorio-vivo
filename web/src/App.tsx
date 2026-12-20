@@ -63,26 +63,24 @@ export default function App() {
           recolhido ? 'w-20' : 'w-68'
         }`}
       >
-        {/* Topo do menu: o botão fica alinhado com a coluna de ícones, aberto ou recolhido */}
-        <div className="px-3 pt-4 pb-6">
+        {/* Topo do menu: logo e nome primeiro, botão de menu ao lado (recolhido: logo em cima, botão embaixo) */}
+        <div className={`flex items-center pt-5 pb-6 ${recolhido ? 'flex-col gap-3 px-3' : 'gap-2.5 px-4'}`}>
+          <Marca className="size-10 shrink-0" sobreEscuro />
+          {!recolhido && (
+            <div className="min-w-0 flex-1">
+              <p className="text-[1.05rem] leading-tight font-extrabold tracking-[-0.02em] whitespace-nowrap">Território <span className="text-bemestar">Vivo</span></p>
+              <p className="text-[0.62rem] font-semibold tracking-[0.06em] whitespace-nowrap text-marfim/65 uppercase">Cuidando do território</p>
+            </div>
+          )}
           <button
             onClick={alternarMenu}
             aria-expanded={!recolhido}
             aria-label={recolhido ? 'Abrir menu' : 'Recolher menu'}
             title={recolhido ? 'Abrir menu' : 'Recolher menu'}
-            className={`flex size-10 items-center justify-center rounded-xl text-marfim/85 hover:bg-white/10 hover:text-marfim ${recolhido ? 'mx-auto' : 'ml-1'}`}
+            className="flex size-9 shrink-0 items-center justify-center rounded-xl text-marfim/85 hover:bg-white/10 hover:text-marfim"
           >
             <Menu className="size-5" aria-hidden="true" />
           </button>
-          <div className={`mt-4 flex items-center gap-3 ${recolhido ? 'justify-center' : 'px-2'}`}>
-            <Marca className={`shrink-0 ${recolhido ? 'size-10' : 'size-11'}`} sobreEscuro />
-            {!recolhido && (
-              <div className="min-w-0">
-                <p className="text-[1.1rem] font-extrabold tracking-[-0.02em] whitespace-nowrap">Território <span className="text-bemestar">Vivo</span></p>
-                <p className="text-[0.66rem] font-semibold tracking-[0.08em] whitespace-nowrap text-marfim/65 uppercase">Cuidando do território</p>
-              </div>
-            )}
-          </div>
         </div>
         <nav aria-label="Principal" className="flex flex-col gap-1 px-3">
           {ABAS.map(({ id, nome, Icone }) => {
