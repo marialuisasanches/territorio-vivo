@@ -41,7 +41,7 @@ export default function Prioridade({ aoAbrirFamilia }: Props) {
         descricao="A prioridade é uma soma de pontos com regras fixas e públicas. A IA não participa do cálculo: ela só organiza o relato em ficha, e o ACS revisa antes de salvar."
       />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <section aria-labelledby="t-regras" className="rounded-3xl bg-white shadow-cartao p-5 ring-1 ring-linha sm:p-6">
           <h2 id="t-regras" className="text-lg font-bold text-floresta">1. O que soma pontos</h2>
           <p className="mt-1 text-sm text-tinta-suave">Cada situação relatada na ficha soma pontos. Os pontos se acumulam.</p>

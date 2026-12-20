@@ -556,7 +556,7 @@ function LinhaBusca({
   aoAbrirFamilia?: (id: number) => void
 }) {
   return (
-    <li className="grid gap-3 p-4 sm:grid-cols-[4.5rem_minmax(0,1fr)_auto] sm:items-start sm:gap-4">
+    <li className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-[4.5rem_minmax(0,1fr)_auto] sm:items-start sm:gap-4">
       <p className="flex items-baseline gap-1.5 sm:flex-col sm:gap-0">
         <span className="num text-3xl font-bold leading-none tracking-[-0.03em] text-floresta">{f.dias_sem_visita}</span>
         <span className="text-xs text-tinta-suave">dias sem visita</span>

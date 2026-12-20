@@ -220,7 +220,7 @@ export default function Registrar({ alvo = null, aoTerminarAlvo }: Props) {
         })}
       </ol>
 
-      <div className="grid items-start gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         {/* Relato */}
         <section aria-labelledby="t-relato" className="rounded-3xl bg-white shadow-cartao p-5 ring-1 ring-linha sm:p-7">
           <h2 id="t-relato" className="text-lg font-bold text-floresta">Conte a visita com suas palavras</h2>
@@ -390,7 +390,7 @@ export default function Registrar({ alvo = null, aoTerminarAlvo }: Props) {
                 Nome (fictício)
                 <input className={campo} value={ficha.nome_ficticio} onChange={(e) => setFicha({ ...ficha, nome_ficticio: e.target.value })} />
               </label>
-              <div className="grid grid-cols-[7rem_1fr] gap-3">
+              <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-3">
                 <label className={rotulo}>
                   Idade
                   <input type="number" inputMode="numeric" className={campo} value={ficha.idade ?? ''} onChange={(e) => setFicha({ ...ficha, idade: e.target.value ? Number(e.target.value) : null })} />

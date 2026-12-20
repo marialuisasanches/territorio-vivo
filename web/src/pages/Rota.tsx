@@ -493,7 +493,7 @@ function MeuRoteiro({
         </p>
       )}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <div className="nao-imprimir space-y-2 lg:sticky lg:top-6">
           <MapaRota itens={itens} aoSelecionarBairro={(b) => setAberta(itens.find((f) => f.bairro === b)?.id ?? null)} />
           <p className="text-xs leading-relaxed text-tinta-suave">
