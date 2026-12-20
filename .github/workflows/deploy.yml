@@ -1,7 +1,7 @@
 # Publica na HostGator a cada push na main (ou manualmente pela aba Actions).
 # Precisa de 3 secrets no GitHub: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD.
 # O api/config.php NUNCA é enviado: ele só existe no servidor.
-# A conta FTP "deploy" já começa em public_html, por isso as pastas são ./ e api/.
+# A conta FTP "deploy" começa na pasta do site (public_html), por isso as pastas são ./ e api/. Ela NÃO pode ter /deploy no fim do diretório.
 name: Deploy HostGator
 
 on:
