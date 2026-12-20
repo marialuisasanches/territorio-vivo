@@ -1,6 +1,6 @@
 <?php
-// GET -> diagnostico rapido da hospedagem: PHP, extensoes, config, banco e chave da IA.
-// Abra https://SEUDOMINIO/api/saude.php no navegador. Nao mostra segredos.
+// GET -> diagnóstico rápido da hospedagem: PHP, extensões, config, banco e chave da IA.
+// Abra https://SEUDOMINIO/api/saude.php no navegador. Não mostra segredos.
 require_once __DIR__ . '/lib/db.php';
 
 $r = ['php' => PHP_VERSION];
@@ -16,7 +16,7 @@ if ($r['config']) {
     $r['banco'] = 'ok';
     $r['familias'] = (int)db()->query('SELECT COUNT(*) FROM familias')->fetchColumn();
   } catch (PDOException $e) {
-    $r['banco'] = 'erro: ' . $e->getMessage(); // a mensagem do PDO nao inclui a senha
+    $r['banco'] = 'erro: ' . $e->getMessage(); // a mensagem do PDO não inclui a senha
   }
 }
 responder($r);

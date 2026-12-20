@@ -9,7 +9,7 @@ $st = db()->prepare(
    VALUES (?,?,?,?,?,?,?,?, CURDATE())'
 );
 $st->execute([
-  mb_substr((string)($f['nome_ficticio'] ?? 'Nao informado'), 0, 120),
+  mb_substr((string)($f['nome_ficticio'] ?? 'Não informado'), 0, 120),
   isset($f['idade']) && $f['idade'] !== '' ? (int)$f['idade'] : null,
   mb_substr((string)($f['rua'] ?? ''), 0, 160),
   !empty($f['mora_sozinho']) ? 1 : 0,

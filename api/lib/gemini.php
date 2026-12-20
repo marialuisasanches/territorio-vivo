@@ -1,11 +1,11 @@
 <?php
 require_once __DIR__ . '/http.php';
 
-// Adaptador de IA: para trocar de provedor, basta reescrever esta funcao.
-// $instrucoes vai como systemInstruction (canal do sistema); $dados vai como mensagem do usuario.
-// Manter os dois canais separados e uma das camadas contra prompt injection.
-// Modelos reserva: se o principal estiver sobrecarregado (503), sem cota (429) ou indisponivel (404),
-// tenta o proximo. O tempo total fica abaixo do limite de 60 s da hospedagem.
+// Adaptador de IA: para trocar de provedor, basta reescrever esta função.
+// $instrucoes vai como systemInstruction (canal do sistema); $dados vai como mensagem do usuário.
+// Manter os dois canais separados é uma das camadas contra prompt injection.
+// Modelos reserva: se o principal estiver sobrecarregado (503), sem cota (429) ou indisponível (404),
+// tenta o próximo. O tempo total fica abaixo do limite de 60 s da hospedagem.
 const MODELOS_RESERVA = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest'];
 
 function ia_json(string $instrucoes, string $dados, array $schema): array {
@@ -19,10 +19,10 @@ function ia_json(string $instrucoes, string $dados, array $schema): array {
     $r = chamar_gemini($c['gemini_key'], $modelo, $instrucoes, $dados, $schema, (int)min(20, $restante));
     if ($r['ok']) return $r['json'];
     $ultimo = $r;
-    if (!in_array($r['http'], [0, 404, 429, 500, 503, 504], true)) break; // erro que outro modelo nao resolve
+    if (!in_array($r['http'], [0, 404, 429, 500, 503, 504], true)) break; // erro que outro modelo não resolve
   }
   if (($ultimo['http'] ?? 0) === 429) responder(['erro' => 'Limite gratuito da IA atingido. Tente de novo em instantes.'], 429);
-  responder(['erro' => $ultimo['erro'] ?? 'A IA nao respondeu.'], 502);
+  responder(['erro' => $ultimo['erro'] ?? 'A IA não respondeu.'], 502);
 }
 
 // Uma chamada a um modelo. Devolve ['ok'=>true,'json'=>...] ou ['ok'=>false,'http'=>..,'erro'=>..].
@@ -54,7 +54,7 @@ function chamar_gemini(string $chave, string $modelo, string $instrucoes, string
   if ($http >= 400) {
     $detalhe = json_decode($resp, true)['error']['message'] ?? '';
     error_log("[territorio-vivo] Gemini $modelo HTTP $http: $detalhe");
-    return ['ok' => false, 'http' => $http, 'erro' => 'A IA recusou a requisicao (HTTP ' . $http . ').'];
+    return ['ok' => false, 'http' => $http, 'erro' => 'A IA recusou a requisição (HTTP ' . $http . ').'];
   }
 
   // Junta todas as partes de texto da resposta (alguns modelos dividem em mais de uma).

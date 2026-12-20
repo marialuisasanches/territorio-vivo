@@ -18,7 +18,7 @@ function config(): array {
   static $c = null;
   if ($c === null) {
     $arq = __DIR__ . '/../config.php';
-    if (!file_exists($arq)) responder(['erro' => 'config.php nao encontrado no servidor'], 500);
+    if (!file_exists($arq)) responder(['erro' => 'config.php não encontrado no servidor.'], 500);
     $c = require $arq;
   }
   return $c;
