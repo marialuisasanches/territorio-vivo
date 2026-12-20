@@ -39,11 +39,17 @@ function bairro_no_texto(string $texto): ?string {
 }
 
 // Nome de bairro vindo da IA: só vale se for um bairro oficial (sem acento e maiúscula não importam).
+// Tolera até 2 letras erradas em nomes de 6+ letras ("Madurera" -> "Madureira"), se só um bairro servir.
 function bairro_oficial($nome): ?string {
   $k = trim(preg_replace('/[^a-z0-9]+/', ' ', sem_acentos((string)$nome)));
   if ($k === '') return null;
-  foreach (BAIRROS_RIO as $b) if (trim(preg_replace('/[^a-z0-9]+/', ' ', sem_acentos($b))) === $k) return $b;
-  return null;
+  $perto = [];
+  foreach (BAIRROS_RIO as $b) {
+    $kb = trim(preg_replace('/[^a-z0-9]+/', ' ', sem_acentos($b)));
+    if ($kb === $k) return $b;
+    if (strlen($k) >= 6 && levenshtein($k, $kb) <= 2) $perto[] = $b;
+  }
+  return count($perto) === 1 ? $perto[0] : null;
 }
 
 // Interpretação por palavras-chave: sempre disponível e também usada para conferir a da IA.
