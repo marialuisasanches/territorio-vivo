@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 
 export type Rota =
+  | { tela: 'inicio' }
   | { tela: 'registrar' }
   | { tela: 'painel'; bairro: string | null }
   | { tela: 'silencio'; bairro: string | null }
@@ -20,6 +21,8 @@ export function lerRota(hash = window.location.hash): Rota {
       return { tela: 'painel', bairro: q.get('bairro') || null }
     case 'silencio':
       return { tela: 'silencio', bairro: q.get('bairro') || null }
+    case 'registrar':
+      return { tela: 'registrar' }
     case 'rota':
     case 'assistente':
     case 'relatorio':
@@ -30,7 +33,7 @@ export function lerRota(hash = window.location.hash): Rota {
       return Number.isInteger(id) && id > 0 ? { tela: 'familia', id } : { tela: 'painel', bairro: null }
     }
     default:
-      return { tela: 'registrar' }
+      return { tela: 'inicio' }
   }
 }
 

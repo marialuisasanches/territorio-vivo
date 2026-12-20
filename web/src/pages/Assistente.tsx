@@ -9,6 +9,7 @@ import { novoRoteiro, organizar, salvarRoteiro, useRoteiro } from '../roteiro'
 import { irPara } from '../rotas'
 import { textoDias } from '../formato'
 import { Cabecalho, SeloNivel } from '../ui'
+import { CHAVE_PERGUNTA } from './Inicio'
 
 type Mensagem =
   | { de: 'acs'; texto: string }
@@ -52,6 +53,15 @@ export default function Assistente({ aoAbrirFamilia }: { aoAbrirFamilia: (id: nu
   const [carregando, setCarregando] = useState(false)
   const fim = useRef<HTMLDivElement>(null)
   const roteiro = useRoteiro()
+
+  // Pergunta feita no Início: responde assim que a tela abre.
+  useEffect(() => {
+    const pendente = sessionStorage.getItem(CHAVE_PERGUNTA)
+    if (!pendente) return
+    sessionStorage.removeItem(CHAVE_PERGUNTA)
+    perguntar(pendente)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     sessionStorage.setItem(CHAVE, JSON.stringify(conversa.slice(-30)))

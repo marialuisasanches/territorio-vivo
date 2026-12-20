@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Bot, FileBarChart, HelpCircle, LayoutDashboard, Mic, Route, ShieldCheck, Waves } from 'lucide-react'
+import { Bot, FileBarChart, HelpCircle, House, LayoutDashboard, Mic, Route, ShieldCheck, Waves } from 'lucide-react'
+import Inicio from './pages/Inicio'
 import Registrar from './pages/Registrar'
 import Painel from './pages/Painel'
 import Silencio from './pages/Silencio'
@@ -13,6 +14,7 @@ import type { Familia } from './api'
 import { irPara, useRota, type Rota } from './rotas'
 
 const ABAS = [
+  { id: 'inicio', nome: 'Início', curto: 'Início', Icone: House },
   { id: 'registrar', nome: 'Registrar visita', curto: 'Registrar', Icone: Mic },
   { id: 'painel', nome: 'Painel', curto: 'Painel', Icone: LayoutDashboard },
   { id: 'rota', nome: 'Rota Inteligente', curto: 'Rota', Icone: Route },
@@ -123,6 +125,7 @@ export default function App() {
       </header>
 
       <main className="mx-auto max-w-[72rem] px-4 pt-5 pb-[calc(7.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-10 lg:pt-10 lg:pb-16">
+        {rota.tela === 'inicio' && <Inicio aoAbrirFamilia={abrirFamilia} />}
         {rota.tela === 'registrar' && <Registrar alvo={alvo} aoTerminarAlvo={() => setAlvo(null)} />}
         {rota.tela === 'painel' && (
           <Painel
@@ -150,7 +153,7 @@ export default function App() {
         className="nao-imprimir fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 lg:hidden"
       >
         <div className="mx-auto grid max-w-xl grid-cols-6 rounded-[1.75rem] bg-white/95 p-1.5 shadow-flutuante ring-1 ring-linha backdrop-blur">
-          {ABAS.map(({ id, curto, Icone }) => {
+          {ABAS.filter((a) => a.id !== 'relatorio').map(({ id, curto, Icone }) => {
             const ativa = aba === id
             return (
               <button
