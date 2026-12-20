@@ -101,6 +101,14 @@ Um relato poderia conter texto malicioso tentando manipular o modelo ("ignore as
 4. **Saída presa a um schema JSON:** o modelo só preenche campos tipados; o servidor ainda normaliza e limita cada valor.
 5. **Decisão fora do modelo:** mesmo que algo passasse, a prioridade vem das regras, não da IA.
 
+### Acesso e dados pessoais no uso real
+
+- **Acesso pelo gov.br.** O ACS e a equipe de saúde entrariam com a conta gov.br, sem criar mais uma senha. O Território Vivo não guardaria senhas.
+- **Cada pessoa vê só o que precisa.** O ACS vê as famílias da própria microárea; enfermagem e coordenação veem a equipe, com mais totais agregados do que nomes. A permissão é conferida no servidor a cada requisição, não só escondida na tela.
+- **Registro de acessos.** Quem consultou ou alterou cada ficha, e quando, fica registrado para auditoria. O histórico de visitas já é só de acréscimo: uma visita registrada nunca é sobrescrita.
+- **LGPD.** Dados de saúde são dados pessoais sensíveis. O uso ficaria restrito à finalidade de cuidado da atenção primária, com coleta mínima e prazo de guarda definido. O protótipo já segue esse caminho: o mapa só mostra totais de bairros com 5 ou mais famílias, e o Assistente responde com consultas fixas, sem enviar nomes nem relatos à IA.
+- **IA com dados reais.** Hoje o relato digitado é enviado ao modelo para virar ficha. Com pessoas reais, isso exige contrato de tratamento de dados com o fornecedor da IA ou retirar nomes e endereços antes do envio.
+
 ### Regras de prioridade
 
 | Fator | Pontos |
@@ -188,7 +196,7 @@ Para usar uma API em outro endereço durante o desenvolvimento, crie `web/.env` 
 - **Mapa por microárea**, abaixo do nível de bairro, com os limites usados pelas equipes de saúde da família.
 - **Agrupamento semântico** de relatos parecidos (hoje os padrões usam regras por rua e tema).
 - Funcionamento **offline** para áreas sem sinal, com sincronização posterior.
-- Integração com os sistemas oficiais de atenção primária e adequação completa à LGPD antes de qualquer uso com dados reais.
+- Integração com os sistemas oficiais de atenção primária e adequação completa à LGPD antes de qualquer uso com dados reais (ver [Acesso e dados pessoais no uso real](#acesso-e-dados-pessoais-no-uso-real)).
 
 ## Autoria
 
