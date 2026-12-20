@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   deploy:
+    name: Publicar na HostGator
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
