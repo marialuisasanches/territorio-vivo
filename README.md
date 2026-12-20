@@ -4,9 +4,9 @@
 
 Projeto do Hackathon Tech Girls 2026 · Tema: Saúde Pública no Brasil
 
-🔗 **Aplicação:** <https://marialuisasanches1797346078902.0880087.meusitehostgator.com.br/>
+**Aplicação:** <https://marialuisasanches1797346078902.0880087.meusitehostgator.com.br/>
 
-> ⚠️ Protótipo com **dados 100% fictícios**. Nenhuma pessoa, família ou endereço real é usado.
+> Protótipo com **dados 100% fictícios**. Nenhuma pessoa, família ou endereço real é usado.
 > A IA organiza e sugere; **a decisão é sempre da equipe de saúde**.
 
 ---
@@ -73,7 +73,7 @@ O cadastro tem rua e bairro, mas **não tem a localização das casas**. Por iss
    > Visitei a dona Teresa, 81 anos, na Rua das Flores. Ela mora sozinha e está sem o remédio de pressão há dez dias. Disse que sentiu tontura ontem.
 3. Clique em **Organizar ficha**, revise e **Confirmar e salvar**.
 4. Veja a família no **Painel**, com prioridade, motivos e padrões do território.
-5. Em **Zonas de Silêncio**, clique em **🔊 Ouvir resumo para o ACS**.
+5. Em **Zonas de Silêncio**, clique em **Ouvir resumo para o ACS**.
 6. No **Painel**, atribua o bairro de algumas famílias e veja o **Mapa dos bairros** em Zonas de Silêncio. Os indicadores só aparecem em bairros com 5 ou mais famílias.
 
 7. Em **Assistente Territorial**, pergunte *"Quais famílias de Madureira estão há mais de 45 dias sem visita?"* e toque em **Criar rota com essas famílias**. Na **Rota Inteligente**, abra uma família e marque a visita como feita.

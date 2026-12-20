@@ -132,9 +132,9 @@ export default function Relatorio({ aoVerBairro, aoAbrirFamilia }: Props) {
           <section aria-labelledby="t-cob" className="rounded-3xl bg-floresta p-5 text-marfim sm:p-7">
             <h2 id="t-cob" className="text-lg font-bold">Cobertura territorial</h2>
             <p className="mt-1 text-sm text-marfim/75">Famílias com pelo menos uma visita nos {periodo}.</p>
-            <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:items-end">
+            <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:items-end">
               <div>
-                <p className="flex items-end gap-3">
+                <p className="flex flex-wrap items-end gap-x-3 gap-y-1">
                   <span className="num text-6xl leading-none font-bold tracking-[-0.04em]">{pct(dados.cob.proporcao)}</span>
                   <span className="pb-1 text-sm text-marfim/85">
                     <span className="num font-bold text-marfim">{dados.cob.visitadas}</span> de{' '}
@@ -162,7 +162,7 @@ export default function Relatorio({ aoVerBairro, aoAbrirFamilia }: Props) {
               <Kpi valor={dados.niveis.alto} rotulo="com prioridade alta" />
             </dl>
 
-            <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
               <div>
                 <h3 className="text-sm font-bold text-floresta">Distribuição das prioridades</h3>
                 <div className="mt-3 flex h-3 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
@@ -204,7 +204,7 @@ export default function Relatorio({ aoVerBairro, aoAbrirFamilia }: Props) {
               </div>
             </div>
 
-            <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
               <div>
                 <h3 className="text-sm font-bold text-floresta">Bairros que merecem atenção</h3>
                 {dados.atencaoBairros.length === 0 ? (
@@ -217,12 +217,14 @@ export default function Relatorio({ aoVerBairro, aoAbrirFamilia }: Props) {
                           onClick={() => aoVerBairro(b.bairro)}
                           className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm hover:bg-marfim"
                         >
-                          <span className="flex items-center gap-2">
-                            <span className="size-2.5 rounded-full" style={{ background: COR_CLASSE[b.classe] }} aria-hidden="true" />
-                            {b.bairro}
-                            <span className="text-xs text-tinta-suave">{b.classe === 'alta' ? 'alta concentração' : 'moderada'}</span>
+                          <span className="flex min-w-0 items-start gap-2">
+                            <span className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ background: COR_CLASSE[b.classe] }} aria-hidden="true" />
+                            <span className="min-w-0">
+                              {b.bairro}
+                              <span className="block text-xs text-tinta-suave">{b.classe === 'alta' ? 'alta concentração' : 'concentração moderada'}</span>
+                            </span>
                           </span>
-                          <span className="num font-semibold">
+                          <span className="num shrink-0 font-semibold whitespace-nowrap">
                             {b.semVisita30} de {b.total} sem visita
                           </span>
                         </button>
@@ -255,7 +257,7 @@ export default function Relatorio({ aoVerBairro, aoAbrirFamilia }: Props) {
                         <span>
                           {f.nome_ficticio} <span className="text-tinta-suave">({f.bairro || 'sem bairro'})</span>
                         </span>
-                        <span className="num font-semibold">{f.dias_sem_visita} dias</span>
+                        <span className="num shrink-0 font-semibold whitespace-nowrap">{f.dias_sem_visita} dias</span>
                       </button>
                     </li>
                   ))}
@@ -359,8 +361,10 @@ function Evolucao({ pontos }: { pontos: { ate: string; proporcao: number; cobert
         ))}
       </div>
       <div className="mt-1.5 flex gap-2 text-[0.7rem] text-marfim/70" aria-hidden="true">
-        {pontos.map((p) => (
-          <span key={p.ate} className="num flex-1 text-center">{dataCurta(p.ate)}</span>
+        {pontos.map((p, i) => (
+          <span key={p.ate} className={`num min-w-0 flex-1 text-center ${i % 2 === (pontos.length - 1) % 2 ? '' : 'invisible sm:visible'}`}>
+            {dataCurta(p.ate)}
+          </span>
         ))}
       </div>
       <details className="nao-imprimir mt-2 text-xs text-marfim/80">

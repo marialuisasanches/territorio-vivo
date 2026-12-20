@@ -7,8 +7,8 @@ import { curva } from './formato'
 // Marca: coração (cuidado) com três pessoas (comunidade) e uma folha (território vivo).
 // sobreEscuro: versão para fundos verde-escuros (menu lateral).
 export function Marca({ className = 'size-9', sobreEscuro = false }: { className?: string; sobreEscuro?: boolean }) {
-  const contorno = sobreEscuro ? '#dcebd0' : '#1d4a35'
-  const pessoas = sobreEscuro ? '#f6f5ee' : '#3c7a4f'
+  const contorno = sobreEscuro ? '#D9E4CB' : '#1E3B30'
+  const pessoas = sobreEscuro ? '#F5F1E8' : '#2F7D5B'
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
       <path
@@ -26,8 +26,8 @@ export function Marca({ className = 'size-9', sobreEscuro = false }: { className
         <path d="M38 30.6c0-3.6-2.6-6.4-5.6-6.4-1.6 0-3 .7-4 1.9 1.1 1.5 1.8 3.3 1.8 5.4v.6H38z" />
         <path d="M17.2 32.2c0-4.4 3-7.8 6.8-7.8s6.8 3.4 6.8 7.8v1.3H17.2z" />
       </g>
-      <path d="M24.5 41.8c2.2-7.6 8.6-12.6 19-12.4-1.2 8.4-8.4 13.6-19 12.4z" fill="#a7c79c" />
-      <path d="M25.8 40.6c4.4-4.4 9.4-7.2 15-8.6" fill="none" stroke={sobreEscuro ? '#1d4a35' : '#f6f5ee'} strokeWidth="1.3" strokeLinecap="round" />
+      <path d="M24.5 41.8c2.2-7.6 8.6-12.6 19-12.4-1.2 8.4-8.4 13.6-19 12.4z" fill="#B7D3A8" />
+      <path d="M25.8 40.6c4.4-4.4 9.4-7.2 15-8.6" fill="none" stroke={sobreEscuro ? '#1E3B30' : '#F5F1E8'} strokeWidth="1.3" strokeLinecap="round" />
     </svg>
   )
 }
@@ -36,26 +36,26 @@ export function Marca({ className = 'size-9', sobreEscuro = false }: { className
 export function Paisagem({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 320 120" preserveAspectRatio="xMaxYMax slice" className={className} aria-hidden="true">
-      <path d="M0 92C46 70 92 64 140 74s96 8 180-20v66H0z" fill="#dcebd0" />
-      <path d="M0 108c60-20 120-26 190-14 50 8 90 6 130-6v32H0z" fill="#a7c79c" />
+      <path d="M0 92C46 70 92 64 140 74s96 8 180-20v66H0z" fill="#D9E4CB" />
+      <path d="M0 108c60-20 120-26 190-14 50 8 90 6 130-6v32H0z" fill="#B7D3A8" />
       <g>
-        <rect x="196" y="62" width="34" height="26" rx="2" fill="#f6f5ee" />
-        <path d="M191 65l22-17 22 17z" fill="#3c7a4f" />
-        <rect x="208" y="73" width="9" height="15" rx="1.5" fill="#1d4a35" />
-        <rect x="221" y="70" width="6" height="6" rx="1" fill="#a7c79c" />
+        <rect x="196" y="62" width="34" height="26" rx="2" fill="#F5F1E8" />
+        <path d="M191 65l22-17 22 17z" fill="#2F7D5B" />
+        <rect x="208" y="73" width="9" height="15" rx="1.5" fill="#1E3B30" />
+        <rect x="221" y="70" width="6" height="6" rx="1" fill="#B7D3A8" />
         <rect x="244" y="70" width="26" height="20" rx="2" fill="#ffffff" />
-        <path d="M240 73l17-13 17 13z" fill="#1d4a35" />
-        <rect x="253" y="79" width="7" height="11" rx="1.2" fill="#3c7a4f" />
+        <path d="M240 73l17-13 17 13z" fill="#1E3B30" />
+        <rect x="253" y="79" width="7" height="11" rx="1.2" fill="#2F7D5B" />
       </g>
       <g>
         <rect x="284" y="68" width="3" height="20" rx="1.5" fill="#5b4a33" />
-        <circle cx="285.5" cy="62" r="11" fill="#3c7a4f" />
-        <circle cx="292" cy="68" r="7" fill="#1d4a35" />
+        <circle cx="285.5" cy="62" r="11" fill="#2F7D5B" />
+        <circle cx="292" cy="68" r="7" fill="#1E3B30" />
         <rect x="176" y="74" width="2.6" height="16" rx="1.3" fill="#5b4a33" />
-        <circle cx="177.3" cy="70" r="8" fill="#1d4a35" />
-        <circle cx="306" cy="78" r="6" fill="#a7c79c" />
+        <circle cx="177.3" cy="70" r="8" fill="#1E3B30" />
+        <circle cx="306" cy="78" r="6" fill="#B7D3A8" />
       </g>
-      <path d="M150 120c10-10 26-16 40-18" fill="none" stroke="#f6f5ee" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 7" />
+      <path d="M150 120c10-10 26-16 40-18" fill="none" stroke="#F5F1E8" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 7" />
     </svg>
   )
 }

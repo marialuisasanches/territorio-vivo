@@ -1,28 +1,30 @@
 @import "tailwindcss";
 
 /* Identidade Território Vivo: conectando pessoas, cuidando do território.
-   Paleta: Verde Território, Verde Saúde, Verde Bem-estar, Verde Claro, Off White. */
+   Paleta Terra viva: Fundo #F5F1E8, Apoio #B7D3A8, Primária #2F7D5B, Escuro #1E3B30,
+   Destaque #D9693F, Silêncio #9AA3A0. Os nomes dos tokens vêm da paleta anterior
+   (ex.: "mostarda" hoje é o Destaque). */
 @theme {
   --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
 
-  --color-floresta: #1d4a35;        /* Verde Território */
-  --color-floresta-escuro: #12321f;
-  --color-verde: #3c7a4f;           /* Verde Saúde (texto branco AA) */
-  --color-bemestar: #a7c79c;        /* Verde Bem-estar */
-  --color-salvia: #dcebd0;          /* Verde Claro */
-  --color-salvia-claro: #eef5e7;
-  --color-marfim: #f6f5ee;          /* Off White */
-  --color-mostarda: #e2b24c;
-  --color-mostarda-claro: #f8edd2;
-  --color-mostarda-texto: #7a5414;
+  --color-floresta: #1E3B30;        /* Verde Território */
+  --color-floresta-escuro: #0F1E18;
+  --color-verde: #2F7D5B;           /* Verde Saúde (texto branco AA) */
+  --color-bemestar: #B7D3A8;        /* Verde Bem-estar */
+  --color-salvia: #D9E4CB;          /* Verde Claro */
+  --color-salvia-claro: #E9EBDB;
+  --color-marfim: #F5F1E8;          /* Off White */
+  --color-mostarda: #D9693F;
+  --color-mostarda-claro: #EFD6C6;
+  --color-mostarda-texto: #694D36;
   --color-alerta: #b3432f;
   --color-alerta-claro: #f8e5df;
-  --color-tinta: #1b2b22;
-  --color-tinta-suave: #52625a;
-  --color-linha: #e6eadf;
+  --color-tinta: #1E3B30;
+  --color-tinta-suave: #566A62;
+  --color-linha: #DEDED6;
 
-  --shadow-cartao: 0 1px 2px rgba(29, 74, 53, 0.04), 0 10px 28px -14px rgba(29, 74, 53, 0.22);
-  --shadow-flutuante: 0 12px 32px -10px rgba(18, 50, 31, 0.35);
+  --shadow-cartao: 0 1px 2px rgba(30, 59, 48, 0.04), 0 10px 28px -14px rgba(30, 59, 48, 0.22);
+  --shadow-flutuante: 0 12px 32px -10px rgba(15, 30, 24, 0.35);
 }
 
 html {
@@ -40,8 +42,8 @@ html {
   justify-content: center;
   padding: 0 0.5rem;
   border-radius: 999px;
-  background: #1d4a35;
-  color: #f6f4ec;
+  background: #1E3B30;
+  color: #F5F1E8;
   font: 700 0.8rem/1 var(--font-sans);
   white-space: nowrap;
   box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(0, 0, 0, 0.25);

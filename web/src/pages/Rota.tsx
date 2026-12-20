@@ -252,7 +252,7 @@ function Montar({
               return (
                 <li key={f.id}>
                   <label className="flex cursor-pointer items-start gap-3 px-3.5 py-3 hover:bg-marfim">
-                    <input type="checkbox" checked={marcada} onChange={() => alternar(f.id)} className="mt-1 size-4.5 accent-[#174C3B]" />
+                    <input type="checkbox" checked={marcada} onChange={() => alternar(f.id)} className="mt-1 size-4.5 accent-[#1E3B30]" />
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold text-tinta">{f.nome_ficticio}</span>
@@ -670,12 +670,12 @@ function MapaRota({ itens, aoSelecionarBairro }: { itens: Familia[]; aoSeleciona
     if (geo.current) {
       L.geoJSON(geo.current as GeoJSON.FeatureCollection, {
         filter: (ft) => nomes.has(ft.properties?.nome),
-        style: { color: '#174C3B', weight: 1.5, fillColor: '#2D8063', fillOpacity: 0.12 },
+        style: { color: '#1E3B30', weight: 1.5, fillColor: '#2F7D5B', fillOpacity: 0.12 },
         interactive: false,
       }).addTo(g)
     }
     const pontos = trechos.map((t) => CENTROIDES[t.bairro] as [number, number])
-    if (pontos.length > 1) L.polyline(pontos, { color: '#174C3B', weight: 2, dashArray: '6 6', opacity: 0.7, interactive: false }).addTo(g)
+    if (pontos.length > 1) L.polyline(pontos, { color: '#1E3B30', weight: 2, dashArray: '6 6', opacity: 0.7, interactive: false }).addTo(g)
     trechos.forEach((t, k) => {
       const ini = t.numeros[0]
       const fim = t.numeros.at(-1)!
@@ -727,7 +727,7 @@ function MapaRota({ itens, aoSelecionarBairro }: { itens: Familia[]; aoSeleciona
   }, [chave])
 
   return (
-    <div className="relative overflow-hidden rounded-3xl ring-1 ring-linha">
+    <div className="relative isolate overflow-hidden rounded-3xl ring-1 ring-linha">
       <div
         ref={el}
         className="mapa-territorio h-[18rem] w-full bg-salvia-claro sm:h-[26rem]"

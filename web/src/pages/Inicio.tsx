@@ -59,7 +59,7 @@ export default function Inicio({ aoAbrirFamilia }: { aoAbrirFamilia: (id: number
       <header className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-6">
         <div>
           <h1 className="text-[1.6rem] leading-tight font-extrabold tracking-[-0.025em] text-floresta sm:text-[2rem]">
-            Olá! <span aria-hidden="true">👋</span>
+            Olá!
           </h1>
           <p className="mt-0.5 text-[0.95rem] text-tinta-suave">Boas-vindas ao Território Vivo. Veja como está o território hoje.</p>
         </div>
@@ -120,7 +120,7 @@ function Conteudo({ familias, aoAbrirFamilia }: { familias: Familia[]; aoAbrirFa
       </dl>
 
       {/* Blocos: no celular, a ordem segue o que o ACS usa primeiro */}
-      <div className="mt-4 grid gap-4 lg:grid-cols-12">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
         <MiniMapa familias={familias} className="order-3 lg:order-none lg:col-span-5" />
         <ProximasVisitas familias={familias} aoAbrirFamilia={aoAbrirFamilia} className="order-1 lg:order-none lg:col-span-4" />
         <AssistenteResumo className="order-2 lg:order-none lg:col-span-3" />
@@ -220,7 +220,7 @@ function ProximasVisitas({ familias, aoAbrirFamilia, className = '' }: { familia
           ))}
         </ol>
       )}
-      <Paisagem className="pointer-events-none mt-auto -mx-6 -mb-6 h-16 w-[calc(100%+3rem)] pt-3 sm:-mx-6" />
+      <Paisagem className="pointer-events-none mt-auto -mx-5 -mb-5 h-16 w-[calc(100%+2.5rem)] max-w-none pt-3 sm:-mx-6 sm:-mb-6 sm:w-[calc(100%+3rem)]" />
     </section>
   )
 }
@@ -322,7 +322,7 @@ function MiniMapa({ familias, className = '' }: { familias: Familia[]; className
         L.geoJSON(geo, {
           style: (ft) => {
             const ind = indicadores.get(ft?.properties.nome)
-            if (!ind) return { color: '#7E8781', weight: 0.3, fillOpacity: 0, opacity: 0.35 }
+            if (!ind) return { color: '#75847E', weight: 0.3, fillOpacity: 0, opacity: 0.35 }
             return { color: '#FFFFFF', weight: 1, fillColor: COR_CLASSE[ind.classe], fillOpacity: ind.classe === 'insuficiente' ? 0.4 : 0.7 }
           },
           onEachFeature: (ft, layer) => {
@@ -350,14 +350,14 @@ function MiniMapa({ familias, className = '' }: { familias: Familia[]; className
   return (
     <section aria-labelledby="t-mapa-inicio" className={`flex flex-col ${cartao} ${className}`}>
       <TituloBloco id="t-mapa-inicio" Icone={MapPinned} titulo="Seu território" acao={{ rotulo: 'Ver mapa completo', ir: () => irPara({ tela: 'silencio', bairro: null }) }} />
-      <div className="relative flex-1 overflow-hidden rounded-2xl ring-1 ring-linha">
+      <div className="relative isolate flex-1 overflow-hidden rounded-2xl ring-1 ring-linha">
         <div
           ref={el}
           className="mapa-territorio h-72 w-full bg-salvia-claro lg:h-full lg:min-h-[18rem]"
           role="region"
           aria-label="Mapa dos bairros com a proporção de famílias sem visita há 30 dias ou mais. Os números estão na tela Zonas de Silêncio."
         />
-        <ul className="pointer-events-none absolute bottom-2 left-2 z-[500] space-y-0.5 rounded-xl bg-white/90 px-2 py-1.5 text-[0.62rem] font-semibold text-tinta shadow-cartao sm:space-y-1 sm:px-2.5 sm:py-2 sm:text-[0.68rem]">
+        <ul className="pointer-events-none absolute top-2 right-2 z-[500] space-y-0.5 rounded-xl bg-white/90 px-2 py-1.5 text-[0.62rem] font-semibold text-tinta shadow-cartao sm:space-y-1 sm:px-2.5 sm:py-2 sm:text-[0.68rem]">
           {LEGENDA.map((l) => (
             <li key={l.classe} className="flex items-center gap-1.5">
               <span className="size-2.5 rounded-[3px]" style={{ background: COR_CLASSE[l.classe] }} aria-hidden="true" />
@@ -421,13 +421,13 @@ function Evolucao({ pontos, className = '' }: { pontos: PontoCobertura[] | null;
             <svg width={larg} height={A} className="block" role="img" aria-label={`Cobertura de 30 dias: de ${pct(pontos[0].proporcao)} em ${dataCurta(pontos[0].ate)} para ${pct(ultimo!.proporcao)} em ${dataCurta(ultimo!.ate)}. Tabela abaixo.`}>
               <defs>
                 <linearGradient id="g-area" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stopColor="#3c7a4f" stopOpacity="0.18" />
-                  <stop offset="100%" stopColor="#3c7a4f" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#2F7D5B" stopOpacity="0.18" />
+                  <stop offset="100%" stopColor="#2F7D5B" stopOpacity="0" />
                 </linearGradient>
               </defs>
               {[0, 0.25, 0.5, 0.75, 1].map((t) => (
                 <g key={t}>
-                  <line x1={m.l} x2={larg - m.r} y1={y(t)} y2={y(t)} stroke="#e6eadf" strokeWidth="1" />
+                  <line x1={m.l} x2={larg - m.r} y1={y(t)} y2={y(t)} stroke="#DEDED6" strokeWidth="1" />
                   <text x={m.l - 8} y={y(t)} dy="0.32em" textAnchor="end" className="num fill-tinta-suave text-[10px]">
                     {t * 100}%
                   </text>
@@ -441,10 +441,10 @@ function Evolucao({ pontos, className = '' }: { pontos: PontoCobertura[] | null;
                 ) : null,
               )}
               <path d={area} fill="url(#g-area)" />
-              <path d={linha} fill="none" stroke="#3c7a4f" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-              {foco !== null && <line x1={x(foco)} x2={x(foco)} y1={m.t} y2={y(0)} stroke="#52625a" strokeWidth="1" strokeDasharray="3 3" />}
+              <path d={linha} fill="none" stroke="#2F7D5B" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+              {foco !== null && <line x1={x(foco)} x2={x(foco)} y1={m.t} y2={y(0)} stroke="#566A62" strokeWidth="1" strokeDasharray="3 3" />}
               {pontos.map((p, i) => (
-                <circle key={p.ate} cx={x(i)} cy={y(p.proporcao)} r={foco === i ? 5 : 4} fill="#3c7a4f" stroke="#fff" strokeWidth="2" />
+                <circle key={p.ate} cx={x(i)} cy={y(p.proporcao)} r={foco === i ? 5 : 4} fill="#2F7D5B" stroke="#fff" strokeWidth="2" />
               ))}
               {foco === null && (
                 <text x={x(n - 1)} y={y(ultimo!.proporcao) - 10} textAnchor="end" className="num fill-floresta text-[12px] font-bold">
@@ -500,8 +500,8 @@ function Situacao({ cob, className = '' }: { cob: ReturnType<typeof cobertura>; 
       <div className="flex items-center gap-5">
         <div className="relative size-28 shrink-0 sm:size-32">
           <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden="true">
-            <circle cx="60" cy="60" r={r} fill="none" stroke="#e6eadf" strokeWidth="13" />
-            <circle cx="60" cy="60" r={r} fill="none" stroke="#3c7a4f" strokeWidth="13" strokeLinecap="round" strokeDasharray={`${c * cob.proporcao} ${c}`} />
+            <circle cx="60" cy="60" r={r} fill="none" stroke="#DEDED6" strokeWidth="13" />
+            <circle cx="60" cy="60" r={r} fill="none" stroke="#2F7D5B" strokeWidth="13" strokeLinecap="round" strokeDasharray={`${c * cob.proporcao} ${c}`} />
           </svg>
           <p className="absolute inset-0 flex flex-col items-center justify-center">
             <span className="num text-[1.6rem] leading-none font-extrabold text-floresta">{pct(cob.proporcao)}</span>

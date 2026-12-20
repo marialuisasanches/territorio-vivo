@@ -142,8 +142,8 @@ export default function Silencio({ aoVerBairro, bairro }: { aoVerBairro?: (bairr
               onClick={ouvir}
               disabled={!familias.length}
               aria-pressed={falando}
-              className={`mt-4 flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl px-5 text-base font-bold transition-colors disabled:opacity-40 ${
-                falando ? 'bg-floresta text-marfim' : 'bg-mostarda text-floresta-escuro hover:bg-[#cf9c4c]'
+              className={`mt-4 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl px-4 text-[0.95rem] leading-tight font-bold sm:gap-3 sm:px-5 sm:text-base transition-colors disabled:opacity-40 ${
+                falando ? 'bg-floresta text-marfim' : 'bg-mostarda text-floresta-escuro hover:bg-[#C3633D]'
               }`}
             >
               {falando ? (

@@ -41,7 +41,7 @@ export default function MapaBairros({ familias, aoVerBairro, inicial = null }: P
     const c = classeDe(nome)
     const sel = estado.current.selecionado === nome
     return {
-      color: sel ? '#174C3B' : c === 'insuficiente' ? '#7E8781' : '#FFFFFF',
+      color: sel ? '#1E3B30' : c === 'insuficiente' ? '#75847E' : '#FFFFFF',
       weight: sel ? 3 : c === 'insuficiente' ? 0.5 : 0.9,
       fillColor: COR_CLASSE[c],
       fillOpacity: c === 'insuficiente' ? 0.38 : 0.66,
@@ -126,25 +126,23 @@ export default function MapaBairros({ familias, aoVerBairro, inicial = null }: P
         </div>
       </div>
 
-      <dl className="mt-5 grid grid-cols-3 gap-3">
-        <div className="flex flex-col-reverse rounded-2xl bg-white p-4 ring-1 ring-linha">
-          <dt className="mt-0.5 text-xs leading-snug text-tinta-suave sm:text-sm">famílias com bairro atribuído</dt>
-          <dd className="num text-2xl font-bold text-floresta">
-            {comBairro} <span className="text-base font-semibold text-tinta-suave">de {familias.length}</span>
-          </dd>
+      <dl className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="flex flex-col-reverse justify-end rounded-2xl bg-white p-3 ring-1 ring-linha sm:p-4">
+          <dt className="mt-0.5 text-xs leading-snug text-tinta-suave sm:text-sm">de {familias.length} famílias com bairro atribuído</dt>
+          <dd className="num text-2xl font-bold text-floresta">{comBairro}</dd>
         </div>
-        <div className="flex flex-col-reverse rounded-2xl bg-white p-4 ring-1 ring-linha">
+        <div className="flex flex-col-reverse justify-end rounded-2xl bg-white p-3 ring-1 ring-linha sm:p-4">
           <dt className="mt-0.5 text-xs leading-snug text-tinta-suave sm:text-sm">bairros com {MINIMO_FAMILIAS}+ famílias</dt>
           <dd className="num text-2xl font-bold text-floresta">{suficientes.length}</dd>
         </div>
-        <div className={`flex flex-col-reverse rounded-2xl p-4 ring-1 ${criticos ? 'bg-alerta-claro ring-alerta/20' : 'bg-white ring-linha'}`}>
+        <div className={`flex flex-col-reverse justify-end rounded-2xl p-3 ring-1 sm:p-4 ${criticos ? 'bg-alerta-claro ring-alerta/20' : 'bg-white ring-linha'}`}>
           <dt className="mt-0.5 text-xs leading-snug text-tinta-suave sm:text-sm">bairros em alta concentração</dt>
           <dd className={`num text-2xl font-bold ${criticos ? 'text-alerta' : 'text-floresta'}`}>{criticos}</dd>
         </div>
       </dl>
 
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <div className="relative overflow-hidden rounded-3xl ring-1 ring-linha">
+        <div className="relative isolate overflow-hidden rounded-3xl ring-1 ring-linha">
           <div
             ref={elMapa}
             className="mapa-territorio h-[19rem] w-full bg-salvia-claro sm:h-[28rem] lg:h-[34rem]"
@@ -181,7 +179,7 @@ export default function MapaBairros({ familias, aoVerBairro, inicial = null }: P
                 )}
                 {info?.suficiente ? (
                   <>
-                    <p className="mt-1 flex items-center gap-2 text-sm font-semibold" style={{ color: info.classe === 'moderada' ? '#7A5414' : COR_CLASSE[info.classe] }}>
+                    <p className="mt-1 flex items-center gap-2 text-sm font-semibold" style={{ color: info.classe === 'moderada' ? '#694D36' : COR_CLASSE[info.classe] }}>
                       <span className="size-2.5 rounded-full" style={{ background: COR_CLASSE[info.classe] }} aria-hidden="true" />
                       {ROTULO_CLASSE[info.classe]}
                     </p>

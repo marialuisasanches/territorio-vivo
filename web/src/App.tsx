@@ -150,7 +150,7 @@ export default function App() {
       {/* Navegação inferior flutuante (celular e tablet) */}
       <nav
         aria-label="Principal"
-        className="nao-imprimir fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 lg:hidden"
+        className="nao-imprimir fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 lg:hidden"
       >
         <div className="mx-auto grid max-w-xl grid-cols-6 rounded-[1.75rem] bg-white/95 p-1.5 shadow-flutuante ring-1 ring-linha backdrop-blur">
           {ABAS.filter((a) => a.id !== 'relatorio').map(({ id, curto, Icone }) => {
@@ -160,7 +160,7 @@ export default function App() {
                 key={id}
                 onClick={() => ir(id)}
                 aria-current={ativa ? 'page' : undefined}
-                className={`flex min-h-15 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[1.35rem] text-[0.64rem] font-bold sm:text-xs ${
+                className={`flex min-h-15 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[1.35rem] text-[0.6rem] font-bold tracking-[-0.01em] min-[400px]:text-[0.66rem] sm:text-xs ${
                   ativa ? 'text-floresta' : 'text-tinta-suave'
                 }`}
               >
@@ -171,7 +171,7 @@ export default function App() {
                 >
                   <Icone className="size-[1.2rem]" strokeWidth={ativa ? 2.2 : 1.9} aria-hidden="true" />
                 </span>
-                <span className="max-w-full truncate px-0.5">{curto}</span>
+                <span className="max-w-full truncate">{curto}</span>
               </button>
             )
           })}

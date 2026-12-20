@@ -75,10 +75,10 @@ export function indicadoresPorBairro(familias: Familia[], filtro: Filtro): Map<s
 }
 
 export const COR_CLASSE: Record<Classe, string> = {
-  baixa: '#2D8063',
-  moderada: '#D9A85B',
+  baixa: '#2F7D5B',
+  moderada: '#D9693F',
   alta: '#B3432F',
-  insuficiente: '#A7AEA8',
+  insuficiente: '#9AA3A0',
 }
 
 export const ROTULO_CLASSE: Record<Classe, string> = {
