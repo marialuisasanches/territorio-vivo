@@ -9,20 +9,28 @@ require_once __DIR__ . '/http.php';
 const MODELOS_RESERVA = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest'];
 
 function ia_json(string $instrucoes, string $dados, array $schema): array {
+  $r = ia_tentar($instrucoes, $dados, $schema);
+  if ($r['ok']) return $r['json'];
+  if (($r['http'] ?? 0) === 429) responder(['erro' => 'Limite gratuito da IA atingido. Tente de novo em instantes.'], 429);
+  responder(['erro' => $r['erro'] ?? 'A IA não respondeu.'], 502);
+}
+
+// Igual a ia_json, mas não encerra a requisição se a IA falhar: devolve ['ok'=>false, ...]
+// para quem chamou usar uma alternativa sem IA. $orcamento = segundos no total.
+function ia_tentar(string $instrucoes, string $dados, array $schema, int $orcamento = 55): array {
   $c = config();
   $modelos = array_values(array_unique(array_merge([$c['gemini_model'] ?? 'gemini-flash-latest'], MODELOS_RESERVA)));
   $inicio = microtime(true);
-  $ultimo = null;
+  $ultimo = ['ok' => false, 'http' => 0, 'erro' => 'A IA não respondeu.'];
   foreach ($modelos as $modelo) {
-    $restante = 55 - (microtime(true) - $inicio);
+    $restante = $orcamento - (microtime(true) - $inicio);
     if ($restante < 8) break;
     $r = chamar_gemini($c['gemini_key'], $modelo, $instrucoes, $dados, $schema, (int)min(20, $restante));
-    if ($r['ok']) return $r['json'];
+    if ($r['ok']) return $r;
     $ultimo = $r;
     if (!in_array($r['http'], [0, 404, 429, 500, 503, 504], true)) break; // erro que outro modelo não resolve
   }
-  if (($ultimo['http'] ?? 0) === 429) responder(['erro' => 'Limite gratuito da IA atingido. Tente de novo em instantes.'], 429);
-  responder(['erro' => $ultimo['erro'] ?? 'A IA não respondeu.'], 502);
+  return $ultimo;
 }
 
 // Uma chamada a um modelo. Devolve ['ok'=>true,'json'=>...] ou ['ok'=>false,'http'=>..,'erro'=>..].

@@ -13,7 +13,10 @@ const ETAPAS = ['Conte a visita', 'Revise a ficha', 'Salve no território']
 
 const BAIRROS_ORDENADOS = [...BAIRROS_RIO].sort((a, b) => a.localeCompare(b, 'pt-BR'))
 
-export default function Registrar() {
+// alvo: família escolhida no Painel (botão "Registrar visita"); a ficha já vai para o cadastro dela.
+type Props = { alvo?: Familia | null; aoTerminarAlvo?: () => void }
+
+export default function Registrar({ alvo = null, aoTerminarAlvo }: Props) {
   const [texto, setTexto] = useState('')
   const [ouvindo, setOuvindo] = useState(false)
   const [ficha, setFicha] = useState<Ficha | null>(null)
@@ -101,9 +104,15 @@ export default function Registrar() {
     avisar('')
     try {
       const nova = await extrairFicha(texto)
-      setFicha(nova)
       setExtraida(nova)
-      setDestino(null)
+      if (alvo) {
+        // Mesma regra de escolher(): nome e rua do cadastro; o ACS ainda pode trocar a família na ficha.
+        setFicha({ ...nova, nome_ficticio: alvo.nome_ficticio, rua: alvo.rua || nova.rua, idade: nova.idade ?? alvo.idade, bairro: nova.bairro || alvo.bairro || null })
+        setDestino(alvo.id)
+      } else {
+        setFicha(nova)
+        setDestino(null)
+      }
       // No celular a ficha fica abaixo do relato: leva a pessoa até ela.
       requestAnimationFrame(() => refFicha.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
     } catch (e) {
@@ -130,6 +139,7 @@ export default function Registrar() {
       setExtraida(null)
       setDestino(null)
       setTexto('')
+      aoTerminarAlvo?.()
       listarFamilias().then(setFamilias).catch(() => {})
     } catch (e) {
       if (e instanceof ErroApi && e.status === 409) {
@@ -154,6 +164,22 @@ export default function Registrar() {
         titulo="Registrar visita"
         descricao="Fale ou escreva como foi a visita. A IA organiza a ficha e você revisa antes de salvar."
       />
+
+      {alvo && (
+        <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-salvia-claro p-4 ring-1 ring-verde/25">
+          <p className="text-[0.95rem] leading-snug text-floresta">
+            Visita para <strong className="font-semibold">{alvo.nome_ficticio}</strong>
+            {alvo.rua ? `, ${alvo.rua}` : ''}, sem visita {textoDias(alvo.dias_sem_visita)}. Conte como foi: a ficha vai para o
+            cadastro dessa família.
+          </p>
+          <button
+            onClick={() => aoTerminarAlvo?.()}
+            className="rounded-xl px-3 py-2 text-sm font-semibold text-floresta ring-1 ring-verde/30 hover:bg-white focus-visible:outline-2 focus-visible:outline-verde"
+          >
+            Não é essa família
+          </button>
+        </div>
+      )}
 
       {/* Etapas: o fluxo é de fato sequencial */}
       <ol className="mb-6 flex flex-wrap gap-x-5 gap-y-2 text-sm" aria-label="Etapas do registro">

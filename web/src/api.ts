@@ -66,3 +66,8 @@ export const atribuirBairro = (id: number, bairro: string) =>
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ id, bairro }),
   })
+
+// Resumo do território feito a partir de indicadores agregados (sem nomes).
+// fonte 'ia': texto escrito pela IA e conferido no servidor; 'regras': texto montado sem IA.
+export type Resumo = { fonte: 'ia' | 'regras'; texto: string; aviso: string; indicadores: Record<string, unknown> }
+export const resumoTerritorio = () => req<Resumo>('resumo.php')

@@ -1,21 +1,60 @@
 import { useEffect, useState } from 'react'
-import { CalendarClock, Check, Lightbulb, LoaderCircle, Map as IconeMapa, MapPin, Users } from 'lucide-react'
-import { atribuirBairro, listarFamilias, type Familia } from '../api'
+import { CalendarClock, Check, ClipboardList, FileText, Lightbulb, LoaderCircle, Map as IconeMapa, MapPin, Mic, Square, Users, Volume2 } from 'lucide-react'
+import { atribuirBairro, listarFamilias, resumoTerritorio, type Familia, type Resumo } from '../api'
 import { BAIRROS_RIO } from '../bairros'
-import { LIMITE_SILENCIO, emSilencio, padroesDoTerritorio } from '../territorio'
+import { LIMITE_SILENCIO, emSilencio, falar, padroesDoTerritorio } from '../territorio'
+import { buscaAtiva, proximasAcoes, radarDoTerritorio } from '../radar'
 import { dataCurta, textoDias } from '../formato'
 import { Cabecalho, Carregando, Erro, SeloNivel } from '../ui'
 
 const NIVEIS = [
-  { id: 'alto', titulo: 'Prioridade alta', barra: 'bg-alerta', trilho: 'before:bg-alerta' },
-  { id: 'medio', titulo: 'Prioridade média', barra: 'bg-mostarda', trilho: 'before:bg-mostarda' },
-  { id: 'baixo', titulo: 'Prioridade baixa', barra: 'bg-verde', trilho: 'before:bg-verde' },
+  { id: 'alto', titulo: 'Prioridade alta', barra: 'bg-alerta', barraEscura: 'bg-[#EE8C76]', trilho: 'before:bg-alerta' },
+  { id: 'medio', titulo: 'Prioridade média', barra: 'bg-mostarda', barraEscura: 'bg-mostarda', trilho: 'before:bg-mostarda' },
+  { id: 'baixo', titulo: 'Prioridade baixa', barra: 'bg-verde', barraEscura: 'bg-salvia', trilho: 'before:bg-verde' },
 ] as const
 
-export default function Painel() {
+// Leva até o cartão da família no Painel e coloca o foco nele (teclado e leitor de tela).
+function verCadastro(id: number) {
+  const el = document.getElementById(`familia-${id}`)
+  if (!el) return
+  const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  el.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' })
+  el.focus({ preventScroll: true })
+}
+
+type Props = { aoRegistrarVisita?: (f: Familia) => void }
+
+export default function Painel({ aoRegistrarVisita }: Props) {
   const [itens, setItens] = useState<Familia[]>([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
+  const [resumo, setResumo] = useState<Resumo | null>(null)
+  const [gerando, setGerando] = useState(false)
+  const [erroResumo, setErroResumo] = useState('')
+  const [falando, setFalando] = useState(false)
+  const [todasBusca, setTodasBusca] = useState(false)
+
+  async function gerarResumo() {
+    setGerando(true)
+    setErroResumo('')
+    try {
+      setResumo(await resumoTerritorio())
+    } catch (e) {
+      setErroResumo((e as Error).message)
+    } finally {
+      setGerando(false)
+    }
+  }
+
+  function ouvirResumo() {
+    if (!resumo) return
+    if (falando) {
+      window.speechSynthesis.cancel()
+      setFalando(false)
+      return
+    }
+    if (falar(resumo.texto, () => setFalando(false))) setFalando(true)
+  }
 
   useEffect(() => {
     listarFamilias()
@@ -28,6 +67,22 @@ export default function Painel() {
     <Cabecalho
       titulo="Painel do território"
       descricao="Acompanhamentos por prioridade. Prioridade calculada por regras transparentes. A equipe de saúde revisa e decide."
+      acao={
+        !erro && !carregando && itens.length > 0 ? (
+          <button
+            onClick={gerarResumo}
+            disabled={gerando}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-floresta px-4 py-2.5 text-sm font-semibold text-marfim transition-colors hover:bg-verde focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde disabled:opacity-60"
+          >
+            {gerando ? (
+              <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+            ) : (
+              <FileText className="size-4" aria-hidden="true" />
+            )}
+            {gerando ? 'Gerando resumo…' : 'Gerar resumo do território'}
+          </button>
+        ) : undefined
+      }
     />
   )
 
@@ -37,58 +92,119 @@ export default function Painel() {
   const padroes = padroesDoTerritorio(itens)
   const contagem = { alto: 0, medio: 0, baixo: 0 }
   for (const f of itens) contagem[f.nivel]++
-  const silenciosas = itens.filter(emSilencio).length
   const ruas = new Set(itens.map((f) => f.rua.trim() || 'Rua não informada')).size
+  const radar = radarDoTerritorio(itens)
+  const busca = buscaAtiva(itens)
 
   return (
     <>
       {cabecalho}
 
-      {/* Indicadores */}
-      <section aria-label="Indicadores do território" className="grid gap-3 lg:grid-cols-[1.35fr_1fr]">
-        <div className="rounded-3xl bg-white p-5 ring-1 ring-linha sm:p-6">
-          <div className="flex items-baseline gap-3">
-            <p className="num text-5xl font-bold tracking-[-0.03em] text-floresta">{itens.length}</p>
-            <p className="text-[0.95rem] leading-snug text-tinta-suave">
-              famílias acompanhadas em <strong className="font-semibold text-tinta">{ruas} ruas</strong>
-            </p>
+      {/* Radar de atenção: tudo contado a partir das famílias do banco */}
+      <section aria-labelledby="t-radar" className="rounded-3xl bg-floresta p-5 text-marfim sm:p-6">
+        <h2 id="t-radar" className="text-lg font-bold">Radar de atenção do território</h2>
+        <p className="mt-1 text-sm leading-snug text-marfim/75">
+          {itens.length} famílias acompanhadas em {ruas} ruas. Atenção = sem visita há {LIMITE_SILENCIO} dias ou mais, ou prioridade alta.
+        </p>
+        <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Indicador valor={radar.semVisita} rotulo={`sem visita há ${LIMITE_SILENCIO} dias ou mais`} />
+          <Indicador
+            valor={radar.prioridadeAlta}
+            rotulo="com prioridade alta"
+            detalhe={radar.prioridadeAlta ? `${radar.altaSemVisita} também sem visita recente` : undefined}
+          />
+          <Indicador
+            valor={radar.ruas.length}
+            rotulo={radar.ruas.length === 1 ? 'rua com 2 ou mais famílias em atenção' : 'ruas com 2 ou mais famílias em atenção'}
+            detalhe={radar.ruas.join(', ') || undefined}
+          />
+          <Indicador
+            valor={radar.bairros.length}
+            rotulo={radar.bairros.length === 1 ? 'bairro com 25% ou mais sem visita' : 'bairros com 25% ou mais sem visita'}
+            detalhe={radar.bairros.join(', ') || 'Mesmo critério do mapa (mínimo de 5 famílias por bairro).'}
+          />
+        </dl>
+        {itens.length > 0 && (
+          <div className="mt-5">
+            <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+              {NIVEIS.map((n) =>
+                contagem[n.id] ? <div key={n.id} className={n.barraEscura} style={{ flexGrow: contagem[n.id] }} /> : null,
+              )}
+            </div>
+            <ul className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+              {NIVEIS.map((n) => (
+                <li key={n.id} className="flex items-center gap-2">
+                  <span className={`size-2.5 rounded-full ${n.barraEscura}`} aria-hidden="true" />
+                  <span className="num font-bold">{contagem[n.id]}</span>
+                  <span className="text-marfim/75">{n.titulo.replace('Prioridade ', 'prioridade ')}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          {itens.length > 0 && (
-            <>
-              <div className="mt-5 flex h-3 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
-                {NIVEIS.map((n) =>
-                  contagem[n.id] ? (
-                    <div key={n.id} className={n.barra} style={{ flexGrow: contagem[n.id] }} />
-                  ) : null,
-                )}
-              </div>
-              <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
-                {NIVEIS.map((n) => (
-                  <li key={n.id} className="flex items-center gap-2">
-                    <span className={`size-2.5 rounded-full ${n.barra}`} aria-hidden="true" />
-                    <span className="num font-bold">{contagem[n.id]}</span>
-                    <span className="text-tinta-suave">{n.titulo.replace('Prioridade ', 'prioridade ')}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </div>
+        )}
+      </section>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-3xl bg-floresta p-5 text-marfim">
-            <p className="num text-4xl font-bold tracking-[-0.03em]">{silenciosas}</p>
-            <p className="mt-1 text-sm leading-snug text-marfim/75">
-              sem visita há {LIMITE_SILENCIO} dias ou mais
-            </p>
+      {erroResumo && (
+        <p role="alert" className="mt-4 rounded-2xl bg-alerta-claro p-4 text-sm text-alerta">
+          {erroResumo}
+        </p>
+      )}
+      {resumo && (
+        <section aria-labelledby="t-resumo" className="mt-4 rounded-3xl bg-white p-5 ring-1 ring-linha sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 id="t-resumo" className="text-lg font-bold text-floresta">Resumo do território</h2>
+              <p className="mt-0.5 text-xs text-tinta-suave">
+                {resumo.fonte === 'ia'
+                  ? 'Escrito pela IA só com números agregados (sem nomes) e conferido pelo sistema: todo número citado existe nos dados.'
+                  : 'Montado por regras, sem IA, com os números atuais do banco.'}
+              </p>
+            </div>
+            <button
+              onClick={ouvirResumo}
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-floresta ring-1 ring-linha hover:bg-salvia-claro focus-visible:outline-2 focus-visible:outline-verde"
+            >
+              {falando ? <Square className="size-4" aria-hidden="true" /> : <Volume2 className="size-4" aria-hidden="true" />}
+              {falando ? 'Parar' : 'Ouvir'}
+            </button>
           </div>
-          <div className="rounded-3xl bg-mostarda-claro p-5 ring-1 ring-mostarda/30">
-            <p className="num text-4xl font-bold tracking-[-0.03em] text-mostarda-texto">{padroes.length}</p>
-            <p className="mt-1 text-sm leading-snug text-mostarda-texto/90">
-              {padroes.length === 1 ? 'padrão coletivo percebido' : 'padrões coletivos percebidos'}
-            </p>
-          </div>
-        </div>
+          {resumo.aviso && <p className="mt-3 text-sm text-mostarda-texto">{resumo.aviso}</p>}
+          <p aria-live="polite" className="mt-3 max-w-[72ch] text-[0.95rem] leading-relaxed">
+            {resumo.texto}
+          </p>
+          <p className="mt-3 text-xs text-tinta-suave">São informações para a equipe avaliar. Não substituem a avaliação profissional.</p>
+        </section>
+      )}
+
+      {/* Busca ativa: quem está há mais tempo sem visita */}
+      <section aria-labelledby="t-busca" className="mt-8">
+        <h2 id="t-busca" className="flex items-center gap-2 text-lg font-bold text-floresta">
+          <ClipboardList className="size-5" aria-hidden="true" />
+          Busca ativa
+          <span className="num text-sm font-semibold text-tinta-suave">({busca.length})</span>
+        </h2>
+        <p className="mt-1 text-sm leading-relaxed text-tinta-suave">
+          Famílias sem visita há {LIMITE_SILENCIO} dias ou mais, da que está há mais tempo sem visita para as demais.
+        </p>
+        {busca.length === 0 ? (
+          <p className="mt-3 rounded-2xl bg-white p-5 text-sm text-tinta-suave ring-1 ring-linha">
+            Nenhuma família está sem visita há {LIMITE_SILENCIO} dias ou mais.
+          </p>
+        ) : (
+          <ol className="mt-3 divide-y divide-linha overflow-hidden rounded-2xl bg-white ring-1 ring-linha">
+            {(todasBusca ? busca : busca.slice(0, 5)).map((f) => (
+              <LinhaBusca key={f.id} f={f} aoRegistrarVisita={aoRegistrarVisita} />
+            ))}
+          </ol>
+        )}
+        {busca.length > 5 && (
+          <button
+            onClick={() => setTodasBusca((v) => !v)}
+            className="mt-2 rounded-lg px-2 py-1.5 text-sm font-semibold text-verde hover:underline focus-visible:outline-2 focus-visible:outline-verde"
+          >
+            {todasBusca ? 'Mostrar só as 5 primeiras' : `Mostrar todas as ${busca.length}`}
+          </button>
+        )}
       </section>
 
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
@@ -147,6 +263,7 @@ export default function Painel() {
                       key={f.id}
                       f={f}
                       trilho={n.trilho}
+                      aoRegistrarVisita={aoRegistrarVisita}
                       aoMudarBairro={(bairro) => setItens((xs) => xs.map((x) => (x.id === f.id ? { ...x, bairro } : x)))}
                     />
                   ))}
@@ -215,11 +332,23 @@ function SeletorBairro({ f, aoMudar }: { f: Familia; aoMudar: (b: string | null)
   )
 }
 
-function CartaoFamilia({ f, trilho, aoMudarBairro }: { f: Familia; trilho: string; aoMudarBairro: (b: string | null) => void }) {
+function CartaoFamilia({
+  f,
+  trilho,
+  aoMudarBairro,
+  aoRegistrarVisita,
+}: {
+  f: Familia
+  trilho: string
+  aoMudarBairro: (b: string | null) => void
+  aoRegistrarVisita?: (f: Familia) => void
+}) {
   const silencio = emSilencio(f)
   return (
     <li
-      className={`relative overflow-hidden rounded-2xl bg-white p-4 pl-5 ring-1 ring-linha before:absolute before:inset-y-0 before:left-0 before:w-1 sm:p-5 sm:pl-6 ${trilho}`}
+      id={`familia-${f.id}`}
+      tabIndex={-1}
+      className={`relative scroll-mt-6 overflow-hidden rounded-2xl bg-white p-4 pl-5 ring-1 ring-linha outline-none before:absolute before:inset-y-0 before:left-0 before:w-1 focus:ring-2 focus:ring-verde sm:p-5 sm:pl-6 ${trilho}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <div className="min-w-0">
@@ -253,7 +382,102 @@ function CartaoFamilia({ f, trilho, aoMudarBairro }: { f: Familia; trilho: strin
             </li>
           ))}
         </ul>
-        <SeletorBairro f={f} aoMudar={aoMudarBairro} />
+        {f.nivel !== 'baixo' && <ProximasAcoes f={f} />}
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          <SeletorBairro f={f} aoMudar={aoMudarBairro} />
+          {aoRegistrarVisita && <BotaoVisita f={f} aoRegistrarVisita={aoRegistrarVisita} />}
+        </div>
+      </div>
+    </li>
+  )
+}
+
+function Indicador({ valor, rotulo, detalhe }: { valor: number; rotulo: string; detalhe?: string }) {
+  return (
+    <div className="flex flex-col-reverse justify-end rounded-2xl bg-white/8 p-4">
+      <dt className="mt-1 text-sm leading-snug text-marfim/80">
+        {rotulo}
+        {detalhe && <span className="mt-1 block text-xs text-marfim/60">{detalhe}</span>}
+      </dt>
+      <dd className="num text-4xl font-bold tracking-[-0.03em]">{valor}</dd>
+    </div>
+  )
+}
+
+// Sugestões operacionais a partir dos fatores da família. A equipe avalia; não é conduta clínica.
+function ProximasAcoes({ f }: { f: Familia }) {
+  return (
+    <div className="mt-3 rounded-xl bg-mostarda-claro px-3 py-2.5 text-mostarda-texto">
+      <p className="flex items-center gap-1.5 text-xs font-semibold">
+        <Lightbulb className="size-3.5 shrink-0" aria-hidden="true" />
+        Próxima ação sugerida, para avaliação do ACS e da equipe
+      </p>
+      <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-sm leading-snug">
+        {proximasAcoes(f).map((a) => (
+          <li key={a}>{a}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function BotaoVisita({ f, aoRegistrarVisita }: { f: Familia; aoRegistrarVisita: (f: Familia) => void }) {
+  return (
+    <button
+      onClick={() => aoRegistrarVisita(f)}
+      className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-salvia px-3 py-2 text-sm font-semibold text-floresta hover:bg-salvia-claro focus-visible:outline-2 focus-visible:outline-verde"
+    >
+      <Mic className="size-4" aria-hidden="true" />
+      Registrar visita<span className="sr-only"> para {f.nome_ficticio}</span>
+    </button>
+  )
+}
+
+function LinhaBusca({ f, aoRegistrarVisita }: { f: Familia; aoRegistrarVisita?: (f: Familia) => void }) {
+  return (
+    <li className="grid gap-3 p-4 sm:grid-cols-[4.5rem_minmax(0,1fr)_auto] sm:items-start sm:gap-4">
+      <p className="flex items-baseline gap-1.5 sm:flex-col sm:gap-0">
+        <span className="num text-3xl font-bold leading-none tracking-[-0.03em] text-floresta">{f.dias_sem_visita}</span>
+        <span className="text-xs text-tinta-suave">dias sem visita</span>
+      </p>
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <h3 className="font-bold leading-snug">{f.nome_ficticio}</h3>
+          <SeloNivel nivel={f.nivel} />
+        </div>
+        <p className="mt-0.5 text-sm text-tinta-suave">
+          {f.bairro || 'Bairro não atribuído'}, {f.rua || 'rua não informada'}. Última visita em{' '}
+          <span className="num">{dataCurta(f.ultima_visita)}</span>.
+        </p>
+        <details className="group mt-1.5">
+          <summary className="cursor-pointer text-sm font-semibold text-verde hover:underline">
+            Motivos da prioridade ({f.prioridade} pontos)
+          </summary>
+          <ul className="mt-1.5 flex flex-wrap gap-1.5">
+            {f.motivos.map((m) => (
+              <li key={m} className="rounded-lg bg-salvia-claro px-2.5 py-1 text-xs text-floresta">
+                {m}
+              </li>
+            ))}
+          </ul>
+        </details>
+      </div>
+      <div className="flex flex-wrap gap-2 sm:flex-col sm:items-stretch">
+        <button
+          onClick={() => verCadastro(f.id)}
+          className="inline-flex min-h-10 items-center justify-center rounded-xl px-3 py-2 text-sm font-semibold text-floresta ring-1 ring-linha hover:bg-salvia-claro focus-visible:outline-2 focus-visible:outline-verde"
+        >
+          Ver cadastro<span className="sr-only"> de {f.nome_ficticio}</span>
+        </button>
+        {aoRegistrarVisita && (
+          <button
+            onClick={() => aoRegistrarVisita(f)}
+            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-floresta px-3 py-2 text-sm font-semibold text-marfim hover:bg-verde focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde"
+          >
+            <Mic className="size-4" aria-hidden="true" />
+            Registrar visita<span className="sr-only"> para {f.nome_ficticio}</span>
+          </button>
+        )}
       </div>
     </li>
   )

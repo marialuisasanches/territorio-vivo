@@ -4,6 +4,7 @@ import Registrar from './pages/Registrar'
 import Painel from './pages/Painel'
 import Silencio from './pages/Silencio'
 import { Marca } from './ui'
+import type { Familia } from './api'
 
 const ABAS = [
   { id: 'registrar', nome: 'Registrar visita', curto: 'Registrar', Icone: Mic },
@@ -17,8 +18,10 @@ const AVISO = 'Protótipo com dados 100% fictícios. A IA organiza e sugere; a d
 
 export default function App() {
   const [aba, setAba] = useState<Aba>('registrar')
+  const [alvo, setAlvo] = useState<Familia | null>(null) // família escolhida no Painel para registrar visita
 
-  function ir(id: Aba) {
+  function ir(id: Aba, familia: Familia | null = null) {
+    setAlvo(familia)
     setAba(id)
     window.scrollTo({ top: 0 })
   }
@@ -84,8 +87,8 @@ export default function App() {
       </header>
 
       <main className="mx-auto max-w-[72rem] px-4 pt-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-10 lg:pt-10 lg:pb-16">
-        {aba === 'registrar' && <Registrar />}
-        {aba === 'painel' && <Painel />}
+        {aba === 'registrar' && <Registrar alvo={alvo} aoTerminarAlvo={() => setAlvo(null)} />}
+        {aba === 'painel' && <Painel aoRegistrarVisita={(f) => ir('registrar', f)} />}
         {aba === 'silencio' && <Silencio />}
       </main>
 
