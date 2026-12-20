@@ -1,5 +1,69 @@
 @import "tailwindcss";
 
+/* Identidade Território Vivo: tecnologia com humanidade. */
+@theme {
+  --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
+
+  --color-floresta: #174c3b;
+  --color-floresta-escuro: #0f3529;
+  --color-verde: #2d8063;
+  --color-salvia: #dde9dc;
+  --color-salvia-claro: #eef4ec;
+  --color-marfim: #f6f4ec;
+  --color-mostarda: #d9a85b;
+  --color-mostarda-claro: #f6ead3;
+  --color-mostarda-texto: #7a5414;
+  --color-alerta: #b3432f;
+  --color-alerta-claro: #f7e4de;
+  --color-tinta: #1d2e27;
+  --color-tinta-suave: #4f5f57;
+  --color-linha: #e2e4d8;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
-  @apply bg-stone-50 text-stone-900 antialiased;
+  @apply bg-marfim font-sans text-tinta antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* Foco visível e consistente para quem navega por teclado. */
+:focus-visible {
+  outline: 3px solid var(--color-mostarda);
+  outline-offset: 2px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Anel pulsante do botão de voz: só enquanto grava. */
+@keyframes ouvindo {
+  0% { transform: scale(1); opacity: 0.45; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+.anel-ouvindo {
+  animation: ouvindo 1.6s ease-out infinite;
+}
+
+/* Ondas da devolutiva falada. */
+@keyframes onda {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+.onda > span {
+  animation: onda 1s ease-in-out infinite;
+  transform-origin: center;
+}
+.onda > span:nth-child(2) { animation-delay: 0.15s; }
+.onda > span:nth-child(3) { animation-delay: 0.3s; }
+.onda > span:nth-child(4) { animation-delay: 0.45s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anel-ouvindo,
+  .onda > span {
+    animation: none;
+  }
 }
