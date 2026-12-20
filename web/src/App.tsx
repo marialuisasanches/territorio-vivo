@@ -54,7 +54,7 @@ export default function App() {
         <div className="flex items-center gap-3 px-6 pt-7 pb-8">
           <Marca className="size-11" sobreEscuro />
           <div>
-            <p className="text-[1.1rem] font-extrabold tracking-[-0.02em]">Território Vivo</p>
+            <p className="text-[1.1rem] font-extrabold tracking-[-0.02em]">Território <span className="text-bemestar">Vivo</span></p>
             <p className="text-[0.7rem] font-semibold tracking-[0.08em] text-marfim/65 uppercase">Cuidando do território</p>
           </div>
         </div>
@@ -107,7 +107,7 @@ export default function App() {
         <div className="flex items-center gap-3">
           <Marca className="size-11 shrink-0" />
           <div className="min-w-0 flex-1">
-            <p className="text-[1.15rem] leading-tight font-extrabold tracking-[-0.02em] text-floresta">Território Vivo</p>
+            <p className="text-[1.15rem] leading-tight font-extrabold tracking-[-0.02em] text-floresta">Território <span className="text-verde">Vivo</span></p>
             <p className="text-[0.66rem] font-semibold tracking-[0.08em] text-tinta-suave uppercase">Cuidando do território</p>
           </div>
           <button
