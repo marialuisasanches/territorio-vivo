@@ -1,0 +1,9 @@
+# Segredos: NUNCA versionar (chave da IA e senha do banco)
+config.php
+api.zip
+
+# Build e pacotes de upload (gerados a partir de web/)
+deploy/
+deploy.zip
+node_modules/
+web/dist/
