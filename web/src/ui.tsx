@@ -5,9 +5,9 @@ import type { Familia } from './api'
 import { curva } from './formato'
 
 // Marca: mapa do território (contorno orgânico) com pin, caminho, árvore e pessoas da comunidade.
-// sobreEscuro: versão para fundos verde-escuros (menu lateral).
+// sobreEscuro: versão para fundos verde-escuros (menu lateral): o símbolo vai dentro de um selo creme.
 export function Marca({ className = 'size-9', sobreEscuro = false }: { className?: string; sobreEscuro?: boolean }) {
-  const contorno = sobreEscuro ? '#D9E4CB' : '#1E3B30'
+  const contorno = '#1E3B30'
   const pessoa = (x: number, y: number, cor: string) => (
     <g fill={cor}>
       <circle cx={x} cy={y} r="2.3" />
@@ -16,6 +16,8 @@ export function Marca({ className = 'size-9', sobreEscuro = false }: { className
   )
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+      {sobreEscuro && <rect width="48" height="48" rx="12" fill="#F5F1E8" />}
+      <g transform={sobreEscuro ? 'translate(5 4.6) scale(0.8)' : undefined}>
       <path
         d="M6.5 22c0-6.6 4.4-10 9.6-10.4 3.8-.3 6.2 1.4 10 .4 4.6-1.2 8.4-2.4 11.8.4 3.2 2.6 3.4 6.4 2.2 9.6-1 2.8.4 4.8.2 8-.4 5.6-5 9.4-11 9.6-4.6.2-6.8-1.8-11-1.6-4.4.2-8.2-.6-9.8-4.2-1.4-3.2.6-5.6-.6-8.6-.8-1.8-1.4-1.8-1.4-3.2z"
         fill="#FBF6EC"
@@ -32,6 +34,7 @@ export function Marca({ className = 'size-9', sobreEscuro = false }: { className
       {pessoa(19.6, 31.4, '#D9693F')}
       <path d="M16 2.2a5.6 5.6 0 0 0-5.6 5.6c0 4.2 5.6 10 5.6 10s5.6-5.8 5.6-10A5.6 5.6 0 0 0 16 2.2z" fill={contorno} />
       <circle cx="16" cy="7.8" r="2" fill="#FBF6EC" />
+      </g>
     </svg>
   )
 }
