@@ -19,7 +19,7 @@ export const FILTROS: { id: Filtro; rotulo: string; descricao: string }[] = [
 ]
 
 // Famílias que contam no numerador da proporção, para cada filtro.
-const CONTA: Record<Filtro, (f: Familia) => boolean> = {
+export const CONTA: Record<Filtro, (f: Familia) => boolean> = {
   '30': (f) => f.dias_sem_visita >= LIMITE_SILENCIO,
   '45': (f) => f.dias_sem_visita >= 45,
   '60': (f) => f.dias_sem_visita >= 60,

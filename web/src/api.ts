@@ -13,6 +13,18 @@ export type Ficha = {
   resumo: string
 }
 
+// Uma visita confirmada pelo ACS (tabela visitas). Nunca é sobrescrita.
+export type Visita = {
+  id: number
+  data: string
+  idade: number | null
+  mora_sozinho: boolean
+  sem_medicamento: boolean
+  sintoma: string
+  vacina_atrasada: boolean
+  resumo: string
+}
+
 export type Familia = Ficha & {
   id: number
   ultima_visita: string
@@ -20,6 +32,8 @@ export type Familia = Ficha & {
   prioridade: number
   nivel: 'alto' | 'medio' | 'baixo'
   motivos: string[]
+  visitas: Visita[] | null // da mais recente para a mais antiga; null = banco ainda sem a migração do histórico
+  checklist: string[] // chaves marcadas pelo ACS no checklist da visita mais recente
 }
 
 // Erro da API com o código HTTP e o corpo da resposta (ex.: 409 traz as famílias candidatas).
@@ -71,3 +85,11 @@ export const atribuirBairro = (id: number, bairro: string) =>
 // fonte 'ia': texto escrito pela IA e conferido no servidor; 'regras': texto montado sem IA.
 export type Resumo = { fonte: 'ia' | 'regras'; texto: string; aviso: string; indicadores: Record<string, unknown> }
 export const resumoTerritorio = () => req<Resumo>('resumo.php')
+
+// O ACS marca (ou desmarca) um item do checklist da próxima visita. Nada é marcado automaticamente.
+export const marcarChecklist = (visita_id: number, chave: string, concluido: boolean) =>
+  req<{ visita_id: number; chave: string; concluido: boolean }>('checklist.php', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ visita_id, chave, concluido }),
+  })

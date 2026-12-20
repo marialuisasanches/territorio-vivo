@@ -16,6 +16,8 @@ if ($r['config']) {
     $r['banco'] = 'ok';
     $r['familias'] = (int)db()->query('SELECT COUNT(*) FROM familias')->fetchColumn();
     $r['coluna_bairro'] = tem_coluna_bairro(); // false = falta rodar migracao_bairro.sql
+    $r['historico'] = tem_tabela('visitas') && tem_tabela('checklist'); // false = falta rodar migracao_historico.sql
+    if ($r['historico']) $r['visitas'] = (int)db()->query('SELECT COUNT(*) FROM visitas')->fetchColumn();
   } catch (PDOException $e) {
     $r['banco'] = 'erro: ' . $e->getMessage(); // a mensagem do PDO não inclui a senha
   }

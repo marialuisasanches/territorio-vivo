@@ -3,7 +3,7 @@
 // Nada aqui altera a pontuação de prioridade, que continua em api/lib/prioridade.php.
 import type { Familia } from './api'
 import { indicadoresPorBairro } from './mapaBairros'
-import { LIMITE_SILENCIO, chaveRua, emSilencio } from './territorio'
+import { LIMITE_SILENCIO, chaveRua, emSilencio, rotuloRua } from './territorio'
 
 // Família "em atenção": sem visita recente ou com prioridade alta.
 export const emAtencao = (f: Familia) => emSilencio(f) || f.nivel === 'alto'
@@ -21,9 +21,10 @@ export function radarDoTerritorio(familias: Familia[]): Radar {
   for (const f of familias.filter(emAtencao)) {
     const k = chaveRua(f.rua)
     if (!k) continue
-    const r = porRua.get(k) ?? { nome: f.rua.trim(), n: 0 }
+    const chave = `${k}|${f.bairro ?? ''}` // mesma rua = mesmo nome no mesmo bairro
+    const r = porRua.get(chave) ?? { nome: rotuloRua(f), n: 0 }
     r.n++
-    porRua.set(k, r)
+    porRua.set(chave, r)
   }
   const bairros = [...indicadoresPorBairro(familias, '30').values()]
     .filter((b) => b.classe === 'alta' || b.classe === 'moderada')

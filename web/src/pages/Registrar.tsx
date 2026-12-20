@@ -5,6 +5,8 @@ import { candidatasPara, emSilencio } from '../territorio'
 import { BAIRROS_RIO } from '../bairros'
 import { dataCurta, textoDias } from '../formato'
 import { Cabecalho } from '../ui'
+import { ChecklistVisita } from '../acompanhamentoUI'
+import { historicoDisponivel } from '../acompanhamento'
 
 // Web Speech API: transcrição feita no navegador, sem custo e sem enviar áudio ao servidor
 const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
@@ -179,6 +181,16 @@ export default function Registrar({ alvo = null, aoTerminarAlvo }: Props) {
             Não é essa família
           </button>
         </div>
+      )}
+
+      {/* Preparação da visita: checklist gerado a partir do histórico da família escolhida */}
+      {alvo && (
+        <details open className="group mb-6 rounded-3xl bg-white p-5 ring-1 ring-linha sm:p-6">
+          <summary className="cursor-pointer text-sm font-semibold text-verde">Preparar a visita: checklist de {alvo.nome_ficticio}</summary>
+          <div className="mt-3">
+            <ChecklistVisita key={alvo.id} f={alvo} compacto />
+          </div>
+        </details>
       )}
 
       {/* Etapas: o fluxo é de fato sequencial */}
@@ -360,7 +372,10 @@ export default function Registrar({ alvo = null, aoTerminarAlvo }: Props) {
                     ]
                       .filter(Boolean)
                       .join(', ') || 'nenhuma situação marcada'}
-                    . {escolhida.resumo} Os dados revisados abaixo substituem a ficha anterior.
+                    . {escolhida.resumo}{' '}
+                    {historicoDisponivel(escolhida)
+                      ? 'A ficha anterior continua guardada no histórico da família; esta visita entra como um registro novo.'
+                      : 'Os dados revisados abaixo substituem a ficha anterior.'}
                   </p>
                 )}
               </div>

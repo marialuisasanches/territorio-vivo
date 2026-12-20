@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { CalendarClock, ChevronDown, Square, TriangleAlert, Volume2 } from 'lucide-react'
 import { listarFamilias, type Familia } from '../api'
-import { LIMITE_SILENCIO, emSilencio, falar, ruasEmSilencio, textoDevolutiva, type Rua } from '../territorio'
+import { LIMITE_SILENCIO, emSilencio, falar, rotuloRua, ruasEmSilencio, textoDevolutiva, type Rua } from '../territorio'
 import { Carregando, Curvas, Erro, SeloNivel } from '../ui'
 
 // O mapa (Leaflet + limites dos bairros) só é baixado quando esta tela abre.
@@ -48,7 +48,7 @@ function Legenda({ claro = false }: { claro?: boolean }) {
   )
 }
 
-export default function Silencio() {
+export default function Silencio({ aoVerBairro }: { aoVerBairro?: (bairro: string) => void }) {
   const [familias, setFamilias] = useState<Familia[]>([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
@@ -72,7 +72,7 @@ export default function Silencio() {
   const devolutiva = textoDevolutiva(familias)
   const porRua = new Map<string, Familia[]>()
   for (const f of familias) {
-    const rua = f.rua.trim() || 'Rua não informada'
+    const rua = rotuloRua(f)
     porRua.set(rua, [...(porRua.get(rua) ?? []), f])
   }
 
@@ -176,7 +176,7 @@ export default function Silencio() {
       </section>
 
       <Suspense fallback={<Carregando texto="Carregando o mapa dos bairros…" />}>
-        <MapaBairros familias={familias} />
+        <MapaBairros familias={familias} aoVerBairro={aoVerBairro} />
       </Suspense>
 
       {/* Ruas */}

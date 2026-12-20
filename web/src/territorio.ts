@@ -5,6 +5,12 @@ export const LIMITE_SILENCIO = 30
 
 export const emSilencio = (f: Familia) => f.dias_sem_visita >= LIMITE_SILENCIO
 
+// Uma rua é identificada pelo nome E pelo bairro: "Rua C" da Tijuca não é a "Rua C" da Penha.
+export const rotuloRua = (f: Familia) => {
+  const rua = f.rua.trim() || 'Rua não informada'
+  return f.bairro ? `${rua} (${f.bairro})` : rua
+}
+
 export type Rua = {
   rua: string
   total: number
@@ -17,7 +23,7 @@ export type Rua = {
 export function ruasEmSilencio(familias: Familia[]): Rua[] {
   const mapa = new Map<string, Familia[]>()
   for (const f of familias) {
-    const rua = f.rua.trim() || 'Rua não informada'
+    const rua = rotuloRua(f)
     mapa.set(rua, [...(mapa.get(rua) ?? []), f])
   }
   return [...mapa.entries()]
@@ -69,7 +75,7 @@ const TEMAS: { tema: string; hipotese: string; testa: (f: Familia) => boolean }[
 export function padroesDoTerritorio(familias: Familia[]): Padrao[] {
   const saida: Padrao[] = []
   const porRua = new Map<string, Familia[]>()
-  for (const f of familias) porRua.set(f.rua, [...(porRua.get(f.rua) ?? []), f])
+  for (const f of familias) porRua.set(rotuloRua(f), [...(porRua.get(rotuloRua(f)) ?? []), f])
   for (const [rua, fs] of porRua) {
     for (const t of TEMAS) {
       const casos = fs.filter(t.testa)

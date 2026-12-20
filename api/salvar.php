@@ -22,6 +22,16 @@ $dados = [
   mb_substr(trim((string)($f['resumo'] ?? '')), 0, 400),
 ];
 
+// Histórico: cada visita confirmada vira uma linha nova em visitas (nunca sobrescrita).
+// Só depois da migracao_historico.sql; antes dela, o comportamento é o de sempre.
+function registrar_visita(int $familia_id, array $dados): void {
+  if (!tem_tabela('visitas')) return;
+  db()->prepare(
+    'INSERT INTO visitas (familia_id, data, idade, mora_sozinho, sem_medicamento, sintoma, vacina_atrasada, resumo)
+     VALUES (?, CURDATE(), ?, ?, ?, ?, ?, ?)'
+  )->execute([$familia_id, $dados[1], $dados[3], $dados[4], $dados[5], $dados[6], $dados[7]]);
+}
+
 // Bairro oficial (opcional). Só entra no SQL se a coluna já existir no banco.
 $com_bairro = tem_coluna_bairro();
 $bairro = bairro_valido($f['bairro'] ?? null);
@@ -43,6 +53,7 @@ if (!empty($f['familia_id'])) {
   $existe = db()->prepare('SELECT COUNT(*) FROM familias WHERE id = ?');
   $existe->execute([$id]);
   if (!(int)$existe->fetchColumn()) responder(['erro' => 'Família não encontrada. Atualize a página e escolha de novo.'], 404);
+  registrar_visita($id, $dados);
   responder(['id' => $id, 'acao' => 'atualizada']);
 }
 
@@ -70,4 +81,6 @@ if ($com_bairro) {
   );
   $st->execute($dados);
 }
-responder(['id' => (int)db()->lastInsertId(), 'acao' => 'criada'], 201);
+$novo = (int)db()->lastInsertId();
+registrar_visita($novo, $dados);
+responder(['id' => $novo, 'acao' => 'criada'], 201);

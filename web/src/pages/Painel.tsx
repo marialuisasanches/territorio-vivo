@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
-import { CalendarClock, Check, ClipboardList, FileText, Lightbulb, LoaderCircle, Map as IconeMapa, MapPin, Mic, Square, Users, Volume2 } from 'lucide-react'
+import { CalendarClock, Check, ClipboardList, FileText, Filter, History, Lightbulb, LoaderCircle, Map as IconeMapa, MapPin, Mic, Square, Users, Volume2, X } from 'lucide-react'
+import { comparar, completude } from '../acompanhamento'
+import { SeloAtencao, SeloCadastro } from '../acompanhamentoUI'
+import { CONTA } from '../mapaBairros'
 import { atribuirBairro, listarFamilias, resumoTerritorio, type Familia, type Resumo } from '../api'
 import { BAIRROS_RIO } from '../bairros'
-import { LIMITE_SILENCIO, emSilencio, falar, padroesDoTerritorio } from '../territorio'
+import { LIMITE_SILENCIO, emSilencio, falar, padroesDoTerritorio, rotuloRua } from '../territorio'
 import { buscaAtiva, proximasAcoes, radarDoTerritorio } from '../radar'
 import { dataCurta, textoDias } from '../formato'
 import { Cabecalho, Carregando, Erro, SeloNivel } from '../ui'
@@ -13,18 +16,27 @@ const NIVEIS = [
   { id: 'baixo', titulo: 'Prioridade baixa', barra: 'bg-verde', barraEscura: 'bg-salvia', trilho: 'before:bg-verde' },
 ] as const
 
-// Leva até o cartão da família no Painel e coloca o foco nele (teclado e leitor de tela).
-function verCadastro(id: number) {
-  const el = document.getElementById(`familia-${id}`)
-  if (!el) return
-  const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  el.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' })
-  el.focus({ preventScroll: true })
+// Filtros por situação. Os de tempo e prioridade alta usam exatamente os critérios do mapa (CONTA).
+const SITUACOES = [
+  { id: 'todas', rotulo: 'Todas', testa: () => true },
+  { id: '30', rotulo: 'Sem visita 30+ dias', testa: CONTA['30'] },
+  { id: '45', rotulo: '45+ dias', testa: CONTA['45'] },
+  { id: '60', rotulo: '60+ dias', testa: CONTA['60'] },
+  { id: 'alta', rotulo: 'Prioridade alta sem visita', testa: CONTA.alta },
+  { id: 'atencao', rotulo: 'Atenção crescente', testa: (f: Familia) => comparar(f).atencaoCrescente },
+  { id: 'cadastro', rotulo: 'Cadastro a completar', testa: (f: Familia) => completude(f).estado !== 'completo' },
+] as const
+type Situacao = (typeof SITUACOES)[number]['id']
+
+type Props = {
+  bairro?: string | null
+  aoFiltrarBairro?: (b: string | null) => void
+  aoRegistrarVisita?: (f: Familia) => void
+  aoAbrirFamilia?: (id: number) => void
 }
 
-type Props = { aoRegistrarVisita?: (f: Familia) => void }
-
-export default function Painel({ aoRegistrarVisita }: Props) {
+export default function Painel({ bairro = null, aoFiltrarBairro, aoRegistrarVisita, aoAbrirFamilia }: Props) {
+  const [situacao, setSituacao] = useState<Situacao>('todas')
   const [itens, setItens] = useState<Familia[]>([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
@@ -89,22 +101,94 @@ export default function Painel({ aoRegistrarVisita }: Props) {
   if (erro) return <>{cabecalho}<Erro texto={erro} /></>
   if (carregando) return <>{cabecalho}<Carregando /></>
 
-  const padroes = padroesDoTerritorio(itens)
+  // Filtro ativo: bairro (vindo do mapa ou do seletor) e situação. Tudo abaixo é recalculado só com as visíveis.
+  const testa = SITUACOES.find((x) => x.id === situacao)!.testa
+  const todas = itens
+  const visiveis = todas.filter((f) => (!bairro || f.bairro === bairro) && testa(f))
+  const filtrando = !!bairro || situacao !== 'todas'
+  const bairrosComFamilias = [...new Set(todas.map((f) => f.bairro).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+  const rotuloSituacao = SITUACOES.find((x) => x.id === situacao)!.rotulo
+
+  const padroes = padroesDoTerritorio(visiveis)
   const contagem = { alto: 0, medio: 0, baixo: 0 }
-  for (const f of itens) contagem[f.nivel]++
-  const ruas = new Set(itens.map((f) => f.rua.trim() || 'Rua não informada')).size
-  const radar = radarDoTerritorio(itens)
-  const busca = buscaAtiva(itens)
+  for (const f of visiveis) contagem[f.nivel]++
+  const ruas = new Set(visiveis.map(rotuloRua)).size
+  const radar = radarDoTerritorio(visiveis)
+  const busca = buscaAtiva(visiveis)
 
   return (
     <>
       {cabecalho}
 
+      {/* Filtros: bairro (integrado ao mapa) e situação */}
+      <section aria-label="Filtros do painel" className="nao-imprimir mb-5 rounded-3xl bg-white p-4 ring-1 ring-linha sm:p-5">
+        <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+          <label className="text-sm font-semibold">
+            <span className="flex items-center gap-1.5">
+              <IconeMapa className="size-4 text-verde" aria-hidden="true" />
+              Bairro
+            </span>
+            <select
+              value={bairro ?? ''}
+              onChange={(e) => aoFiltrarBairro?.(e.target.value || null)}
+              className="mt-1.5 w-full min-w-[14rem] rounded-xl border border-linha bg-white px-3 py-2.5 text-sm font-normal focus:border-verde"
+            >
+              <option value="">Todos os bairros</option>
+              {bairrosComFamilias.map((b) => (
+                <option key={b} value={b}>
+                  {b} ({todas.filter((f) => f.bairro === b).length})
+                </option>
+              ))}
+            </select>
+          </label>
+          <div role="radiogroup" aria-label="Situação" className="flex flex-wrap gap-1.5">
+            {SITUACOES.map((x) => (
+              <button
+                key={x.id}
+                role="radio"
+                aria-checked={situacao === x.id}
+                onClick={() => setSituacao(x.id)}
+                className={`min-h-10 rounded-full px-3.5 text-sm font-semibold ring-1 transition-colors ${
+                  situacao === x.id ? 'bg-floresta text-marfim ring-floresta' : 'bg-white text-tinta ring-linha hover:ring-verde/50'
+                }`}
+              >
+                {x.rotulo}
+              </button>
+            ))}
+          </div>
+        </div>
+        {filtrando && (
+          <div role="status" className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-salvia-claro px-3.5 py-2.5 text-sm text-floresta">
+            <p className="flex items-center gap-2">
+              <Filter className="size-4 shrink-0" aria-hidden="true" />
+              <span>
+                Filtro ativo: {bairro && <strong className="font-semibold">{bairro}</strong>}
+                {bairro && situacao !== 'todas' && ' · '}
+                {situacao !== 'todas' && <strong className="font-semibold">{rotuloSituacao}</strong>}. Mostrando{' '}
+                <span className="num font-bold">{visiveis.length}</span> de <span className="num">{todas.length}</span> famílias.
+              </span>
+            </p>
+            <button
+              onClick={() => {
+                setSituacao('todas')
+                aoFiltrarBairro?.(null)
+              }}
+              className="inline-flex min-h-9 items-center gap-1 rounded-xl px-3 font-semibold ring-1 ring-verde/30 hover:bg-white"
+            >
+              <X className="size-4" aria-hidden="true" />
+              Remover filtros
+            </button>
+          </div>
+        )}
+      </section>
+
       {/* Radar de atenção: tudo contado a partir das famílias do banco */}
       <section aria-labelledby="t-radar" className="rounded-3xl bg-floresta p-5 text-marfim sm:p-6">
-        <h2 id="t-radar" className="text-lg font-bold">Radar de atenção do território</h2>
+        <h2 id="t-radar" className="text-lg font-bold">
+          Radar de atenção {bairro ? `· ${bairro}` : 'do território'}
+        </h2>
         <p className="mt-1 text-sm leading-snug text-marfim/75">
-          {itens.length} famílias acompanhadas em {ruas} ruas. Atenção = sem visita há {LIMITE_SILENCIO} dias ou mais, ou prioridade alta.
+          {visiveis.length} famílias {filtrando ? 'no filtro atual' : 'acompanhadas'} em {ruas} ruas. Atenção = sem visita há {LIMITE_SILENCIO} dias ou mais, ou prioridade alta.
         </p>
         <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Indicador valor={radar.semVisita} rotulo={`sem visita há ${LIMITE_SILENCIO} dias ou mais`} />
@@ -124,7 +208,7 @@ export default function Painel({ aoRegistrarVisita }: Props) {
             detalhe={radar.bairros.join(', ') || 'Mesmo critério do mapa (mínimo de 5 famílias por bairro).'}
           />
         </dl>
-        {itens.length > 0 && (
+        {visiveis.length > 0 && (
           <div className="mt-5">
             <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
               {NIVEIS.map((n) =>
@@ -155,6 +239,7 @@ export default function Painel({ aoRegistrarVisita }: Props) {
             <div>
               <h2 id="t-resumo" className="text-lg font-bold text-floresta">Resumo do território</h2>
               <p className="mt-0.5 text-xs text-tinta-suave">
+                {filtrando && 'Resumo do território inteiro (o filtro não se aplica). '}
                 {resumo.fonte === 'ia'
                   ? 'Escrito pela IA só com números agregados (sem nomes) e conferido pelo sistema: todo número citado existe nos dados.'
                   : 'Montado por regras, sem IA, com os números atuais do banco.'}
@@ -193,7 +278,7 @@ export default function Painel({ aoRegistrarVisita }: Props) {
         ) : (
           <ol className="mt-3 divide-y divide-linha overflow-hidden rounded-2xl bg-white ring-1 ring-linha">
             {(todasBusca ? busca : busca.slice(0, 5)).map((f) => (
-              <LinhaBusca key={f.id} f={f} aoRegistrarVisita={aoRegistrarVisita} />
+              <LinhaBusca key={f.id} f={f} aoRegistrarVisita={aoRegistrarVisita} aoAbrirFamilia={aoAbrirFamilia} />
             ))}
           </ol>
         )}
@@ -248,7 +333,7 @@ export default function Painel({ aoRegistrarVisita }: Props) {
         {/* Acompanhamentos agrupados por nível, mantendo a ordem de prioridade da API */}
         <div className="space-y-8 lg:order-1">
           {NIVEIS.map((n) => {
-            const grupo = itens.filter((f) => f.nivel === n.id)
+            const grupo = visiveis.filter((f) => f.nivel === n.id)
             if (!grupo.length) return null
             return (
               <section key={n.id} aria-labelledby={`t-${n.id}`}>
@@ -264,6 +349,7 @@ export default function Painel({ aoRegistrarVisita }: Props) {
                       f={f}
                       trilho={n.trilho}
                       aoRegistrarVisita={aoRegistrarVisita}
+                      aoAbrirFamilia={aoAbrirFamilia}
                       aoMudarBairro={(bairro) => setItens((xs) => xs.map((x) => (x.id === f.id ? { ...x, bairro } : x)))}
                     />
                   ))}
@@ -271,9 +357,14 @@ export default function Painel({ aoRegistrarVisita }: Props) {
               </section>
             )
           })}
-          {itens.length === 0 && (
+          {todas.length === 0 && (
             <p className="rounded-2xl bg-white p-6 text-sm text-tinta-suave ring-1 ring-linha">
               Nenhuma família registrada ainda. Registre a primeira visita para começar o acompanhamento.
+            </p>
+          )}
+          {todas.length > 0 && visiveis.length === 0 && (
+            <p className="rounded-2xl bg-white p-6 text-sm text-tinta-suave ring-1 ring-linha">
+              Nenhuma família neste filtro. Remova os filtros para ver o território inteiro.
             </p>
           )}
         </div>
@@ -337,13 +428,16 @@ function CartaoFamilia({
   trilho,
   aoMudarBairro,
   aoRegistrarVisita,
+  aoAbrirFamilia,
 }: {
   f: Familia
   trilho: string
   aoMudarBairro: (b: string | null) => void
   aoRegistrarVisita?: (f: Familia) => void
+  aoAbrirFamilia?: (id: number) => void
 }) {
   const silencio = emSilencio(f)
+  const atencao = comparar(f).atencaoCrescente
   return (
     <li
       id={`familia-${f.id}`}
@@ -368,7 +462,11 @@ function CartaoFamilia({
             </span>
           </p>
         </div>
-        <SeloNivel nivel={f.nivel} />
+        <div className="flex flex-wrap gap-1.5">
+          <SeloNivel nivel={f.nivel} />
+          {atencao && <SeloAtencao />}
+          <SeloCadastro f={f} />
+        </div>
       </div>
       <p className="mt-3 max-w-[68ch] text-[0.95rem] leading-relaxed">{f.resumo}</p>
       <div className="mt-3 border-t border-linha pt-3">
@@ -385,7 +483,10 @@ function CartaoFamilia({
         {f.nivel !== 'baixo' && <ProximasAcoes f={f} />}
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
           <SeletorBairro f={f} aoMudar={aoMudarBairro} />
-          {aoRegistrarVisita && <BotaoVisita f={f} aoRegistrarVisita={aoRegistrarVisita} />}
+          <div className="flex flex-wrap gap-2">
+            {aoAbrirFamilia && <BotaoAcompanhamento f={f} aoAbrir={aoAbrirFamilia} />}
+            {aoRegistrarVisita && <BotaoVisita f={f} aoRegistrarVisita={aoRegistrarVisita} />}
+          </div>
         </div>
       </div>
     </li>
@@ -433,7 +534,27 @@ function BotaoVisita({ f, aoRegistrarVisita }: { f: Familia; aoRegistrarVisita: 
   )
 }
 
-function LinhaBusca({ f, aoRegistrarVisita }: { f: Familia; aoRegistrarVisita?: (f: Familia) => void }) {
+function BotaoAcompanhamento({ f, aoAbrir }: { f: Familia; aoAbrir: (id: number) => void }) {
+  return (
+    <button
+      onClick={() => aoAbrir(f.id)}
+      className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-floresta ring-1 ring-linha hover:bg-salvia-claro focus-visible:outline-2 focus-visible:outline-verde"
+    >
+      <History className="size-4" aria-hidden="true" />
+      Histórico e checklist<span className="sr-only"> de {f.nome_ficticio}</span>
+    </button>
+  )
+}
+
+function LinhaBusca({
+  f,
+  aoRegistrarVisita,
+  aoAbrirFamilia,
+}: {
+  f: Familia
+  aoRegistrarVisita?: (f: Familia) => void
+  aoAbrirFamilia?: (id: number) => void
+}) {
   return (
     <li className="grid gap-3 p-4 sm:grid-cols-[4.5rem_minmax(0,1fr)_auto] sm:items-start sm:gap-4">
       <p className="flex items-baseline gap-1.5 sm:flex-col sm:gap-0">
@@ -463,12 +584,15 @@ function LinhaBusca({ f, aoRegistrarVisita }: { f: Familia; aoRegistrarVisita?: 
         </details>
       </div>
       <div className="flex flex-wrap gap-2 sm:flex-col sm:items-stretch">
-        <button
-          onClick={() => verCadastro(f.id)}
-          className="inline-flex min-h-10 items-center justify-center rounded-xl px-3 py-2 text-sm font-semibold text-floresta ring-1 ring-linha hover:bg-salvia-claro focus-visible:outline-2 focus-visible:outline-verde"
-        >
-          Ver cadastro<span className="sr-only"> de {f.nome_ficticio}</span>
-        </button>
+        {aoAbrirFamilia && (
+          <button
+            onClick={() => aoAbrirFamilia(f.id)}
+            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-floresta ring-1 ring-linha hover:bg-salvia-claro focus-visible:outline-2 focus-visible:outline-verde"
+          >
+            <History className="size-4" aria-hidden="true" />
+            Ver acompanhamento<span className="sr-only"> de {f.nome_ficticio}</span>
+          </button>
+        )}
         {aoRegistrarVisita && (
           <button
             onClick={() => aoRegistrarVisita(f)}

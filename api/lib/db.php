@@ -22,6 +22,18 @@ function tem_coluna_bairro(): bool {
   return $tem;
 }
 
+// As tabelas visitas e checklist chegam por migração (migracao_historico.sql).
+// Sem elas, tudo continua funcionando como antes, só sem histórico e sem checklist.
+function tem_tabela(string $nome): bool {
+  static $cache = [];
+  if (!array_key_exists($nome, $cache)) {
+    $st = db()->prepare('SHOW TABLES LIKE ?');
+    $st->execute([$nome]);
+    $cache[$nome] = (bool)$st->fetch();
+  }
+  return $cache[$nome];
+}
+
 // Só aceita nomes da lista oficial de bairros; qualquer outro valor vira NULL.
 function bairro_valido($b): ?string {
   require_once __DIR__ . '/bairros.php';

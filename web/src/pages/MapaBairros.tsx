@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { Info, MapPinned } from 'lucide-react'
+import { ArrowRight, Info, MapPinned } from 'lucide-react'
 import type { Familia } from '../api'
 import {
   COR_CLASSE,
@@ -17,11 +17,11 @@ import {
   type IndicadorBairro,
 } from '../mapaBairros'
 
-type Props = { familias: Familia[] }
+type Props = { familias: Familia[]; aoVerBairro?: (bairro: string) => void }
 
 const pct = (x: number) => `${Math.round(x * 100)}%`
 
-export default function MapaBairros({ familias }: Props) {
+export default function MapaBairros({ familias, aoVerBairro }: Props) {
   const [filtro, setFiltro] = useState<Filtro>('30')
   const [selecionado, setSelecionado] = useState<string | null>(null)
   const [erroMapa, setErroMapa] = useState('')
@@ -169,6 +169,15 @@ export default function MapaBairros({ familias }: Props) {
             {selecionado ? (
               <>
                 <h3 className="text-lg font-bold text-floresta">{selecionado}</h3>
+                {aoVerBairro && info?.suficiente && (
+                  <button
+                    onClick={() => aoVerBairro(selecionado)}
+                    className="mt-2 inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-floresta px-3.5 py-2 text-sm font-semibold text-marfim hover:bg-verde focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde"
+                  >
+                    Ver as {info.total} famílias no Painel
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </button>
+                )}
                 {info?.suficiente ? (
                   <>
                     <p className="mt-1 flex items-center gap-2 text-sm font-semibold" style={{ color: info.classe === 'moderada' ? '#7A5414' : COR_CLASSE[info.classe] }}>

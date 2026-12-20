@@ -33,12 +33,17 @@ O Território Vivo transforma o que hoje fica invisível em ações preventivas:
 4. **Padrões do território.** Quando o mesmo problema se repete em várias famílias da mesma rua, o sistema aponta uma possível causa coletiva e sugere uma ação.
 5. **Zonas de Silêncio** *(diferencial)*. Mostra as famílias sem visita há 30 dias ou mais e **onde esse silêncio se concentra**, rua por rua, cruzando com o nível de prioridade.
 6. **Devolutiva falada.** Um resumo em voz para o ACS: quantas famílias estão em silêncio, qual área é mais crítica, quem visitar primeiro e qual padrão foi percebido.
-7. **Mapa dos bairros.** Mapa coroplético do Rio de Janeiro (município de demonstração) com os limites oficiais dos bairros, colorido pela proporção de famílias sem visita. Mostra só totais por bairro, nunca endereços, nomes ou marcadores.
+7. **Acompanhamento de cada família.** Linha do tempo com todas as visitas (cada visita é um registro novo, nunca sobrescrito), comparação entre a visita mais recente e a anterior (o que mudou, o que dizia antes, o que diz agora e por que importa) e checklist da próxima visita, que o ACS marca à medida que confere.
+8. **Atenção crescente.** Selo para famílias em que algo novo ou pior apareceu entre duas visitas: falta de medicamento nova, sintoma novo ou diferente, vacina atrasada nova, passou a morar sozinho, ou mais pontos na ficha. Problemas que persistem e o aumento do tempo sem visita também são mostrados. Nada disso é diagnóstico.
+9. **Cadastros a completar.** Indica o que falta (nome, idade, rua, bairro, resumo), por que importa e o que perguntar na próxima visita. Situação não relatada nunca é tratada como "não".
+10. **Relatório do território.** Cobertura (famílias visitadas nos últimos 7 ou 30 dias e a evolução semana a semana), visitas do período, distribuição de prioridades, principais pendências, bairros que merecem atenção, comparativo entre bairros e sugestões de ação por regras. Pode ser impresso ou salvo em PDF pelo navegador.
+11. **Como funciona a prioridade?** Tela que explica as regras de pontuação com exemplos reais do banco fictício. A soma mostrada é conferida com a calculada no servidor.
+12. **Mapa dos bairros.** Mapa coroplético do Rio de Janeiro (município de demonstração) com os limites oficiais dos bairros, colorido pela proporção de famílias sem visita. Mostra só totais por bairro, nunca endereços, nomes ou marcadores. Tocar em um bairro leva ao Painel já filtrado por ele.
 
 ### Critérios do mapa dos bairros
 
 - **Limites:** camada *Limite de Bairros* do Instituto Pereira Passos (IPP), Prefeitura do Rio ([FeatureServer/4](https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Cartografia/Limites_administrativos/FeatureServer/4)), 167 bairros, consultada em EPSG:4326 com generalização de 0,00005° (cerca de 5 m) feita pelo próprio servidor. Arquivo: `web/public/bairros-rio.geojson`.
-- **Bairro da família:** escolhido pelo ACS numa lista com os nomes oficiais, ao registrar a visita ou no Painel. O sistema **nunca** deduz o bairro pelo nome da rua, e as famílias fictícias não recebem bairro automaticamente.
+- **Bairro da família:** escolhido pelo ACS numa lista com os nomes oficiais, ao registrar a visita ou no Painel. O sistema **nunca** deduz o bairro pelo nome da rua. As famílias fictícias de demonstração recebem bairro pelo script `api/bairros_rio.sql`.
 - **Proporção:** famílias sem visita há 30 dias ou mais (mesmo limite das Zonas de Silêncio) ÷ famílias com bairro atribuído. Filtros: 30+, 45+, 60+ dias e prioridade alta com 30+ dias.
 - **Cores:** verde abaixo de 25%; amarelo de 25% a 50%; vermelho acima de 50%; cinza para dados insuficientes.
 - **Privacidade:** bairro com menos de 5 famílias mostra apenas "Dados insuficientes".
@@ -113,13 +118,18 @@ api/                    endpoints PHP
   extrair.php           relato → ficha estruturada (IA + delimitação de contexto)
   salvar.php            grava a ficha revisada
   bairro.php            atribui o bairro oficial de uma família (não muda a última visita)
-  listar.php            famílias com prioridade, nível e motivos
+  listar.php            famílias com prioridade, nível, motivos, histórico de visitas e checklist
+  checklist.php         o ACS marca ou desmarca um item do checklist da próxima visita
   saude.php             diagnóstico da hospedagem (sem expor segredos)
   lib/                  configuração, banco, adaptador de IA, regras de prioridade
   schema.sql, seed.sql  banco e 15 famílias fictícias
   migracao_bairro.sql   migração aditiva: coluna bairro
+  migracao_historico.sql  migração aditiva: tabelas visitas e checklist
+  bairros_rio.sql, historico_exemplo.sql  dados fictícios de demonstração (bairros e visitas anteriores)
 web/                    interface (React + TypeScript + Tailwind)
-  src/pages/            Registrar visita, Painel, Zonas de Silêncio
+  src/pages/            Registrar, Painel, Zonas de Silêncio, Família, Relatório, Prioridade
+  src/acompanhamento.ts histórico, comparação entre visitas, checklist, cadastro e cobertura
+  src/prioridade.ts     regras de prioridade (espelho de api/lib/prioridade.php, para explicar na tela)
   src/territorio.ts     padrões, Zonas de Silêncio e devolutiva falada
   src/mapaBairros.ts    indicadores agregados por bairro (critérios do mapa)
   public/bairros-rio.geojson  limites oficiais dos bairros (IPP)
@@ -130,6 +140,10 @@ web/                    interface (React + TypeScript + Tailwind)
 **Banco:** crie um banco MySQL e importe `api/schema.sql` e depois `api/seed.sql`.
 
 **Banco já publicado (antes do mapa):** exporte um backup no phpMyAdmin e depois importe `api/migracao_bairro.sql`. A migração só acrescenta a coluna `bairro`; os dados existentes não mudam. Enquanto ela não for rodada, o restante do sistema continua funcionando, só sem bairros. `api/saude.php` mostra `"coluna_bairro": true` quando a migração foi aplicada.
+
+**Histórico de visitas e checklist:** exporte um backup e importe `api/migracao_historico.sql`. Ela cria as tabelas `visitas` e `checklist` e transforma a ficha atual de cada família na primeira visita do histórico; a tabela `familias` não muda. Para a demonstração, importe depois `api/historico_exemplo.sql` (visitas anteriores fictícias). Os dois scripts podem ser rodados mais de uma vez sem duplicar nada. Antes da migração tudo continua funcionando, só sem histórico. `api/saude.php` mostra `"historico": true` quando ela foi aplicada.
+
+**Deploy automático:** cada push na branch `main` que mexa em `web/` ou `api/` publica o site por FTP ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)). Scripts SQL nunca são enviados nem executados automaticamente.
 
 **API:** copie `api/config.sample.php` para `api/config.php` e preencha a chave do Gemini (Google AI Studio) e os dados do banco. Envie a pasta `api/` para `public_html/api/`.
 
