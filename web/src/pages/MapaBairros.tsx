@@ -142,7 +142,7 @@ export default function MapaBairros({ familias, aoVerBairro, inicial = null }: P
       </dl>
 
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <div className="relative isolate overflow-hidden rounded-3xl ring-1 ring-linha">
+        <div className="relative isolate overflow-hidden rounded-3xl ring-1 ring-linha lg:sticky lg:top-6">
           <div
             ref={elMapa}
             className="mapa-territorio h-[19rem] w-full bg-salvia-claro sm:h-[28rem] lg:h-[34rem]"

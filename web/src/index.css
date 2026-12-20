@@ -52,7 +52,7 @@ html {
 
 /* Impressão do relatório: só o conteúdo, sem navegação. */
 @media print {
-  html { font-size: 90%; }
+  html { font-size: 90%; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { background: #fff; }
   .nao-imprimir { display: none !important; }
   .so-imprimir { display: block !important; }

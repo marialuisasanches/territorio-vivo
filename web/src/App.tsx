@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bot, FileBarChart, HelpCircle, House, LayoutDashboard, Mic, Route, ShieldCheck, Waves } from 'lucide-react'
+import { Bot, FileBarChart, HelpCircle, House, LayoutDashboard, Menu, Mic, Route, ShieldCheck, Waves } from 'lucide-react'
 import Inicio from './pages/Inicio'
 import Registrar from './pages/Registrar'
 import Painel from './pages/Painel'
@@ -35,6 +35,14 @@ export default function App() {
   const rota = useRota()
   const aba = abaDa(rota)
   const [alvo, setAlvo] = useState<Familia | null>(null) // família escolhida para registrar visita
+  // Menu lateral do desktop: aberto ou recolhido (só ícones). A escolha fica salva no aparelho.
+  const [recolhido, setRecolhido] = useState(() => localStorage.getItem('tv-menu') === 'recolhido')
+  function alternarMenu() {
+    setRecolhido((r) => {
+      localStorage.setItem('tv-menu', r ? 'aberto' : 'recolhido')
+      return !r
+    })
+  }
 
   // Pela navegação principal, o registro começa sem família escolhida.
   function ir(id: Aba) {
@@ -48,15 +56,32 @@ export default function App() {
   const abrirFamilia = (id: number) => irPara({ tela: 'familia', id })
 
   return (
-    <div className="min-h-dvh lg:pl-68">
-      {/* Navegação lateral (desktop) */}
-      <aside className="nao-imprimir fixed inset-y-0 left-0 z-20 hidden w-68 flex-col bg-floresta text-marfim lg:flex">
-        <div className="flex items-center gap-3 px-6 pt-7 pb-8">
-          <Marca className="size-11" sobreEscuro />
-          <div>
-            <p className="text-[1.1rem] font-extrabold tracking-[-0.02em]">Território <span className="text-bemestar">Vivo</span></p>
-            <p className="text-[0.7rem] font-semibold tracking-[0.08em] text-marfim/65 uppercase">Cuidando do território</p>
-          </div>
+    <div className={`min-h-dvh transition-[padding] ${recolhido ? 'lg:pl-20' : 'lg:pl-68'}`}>
+      {/* Navegação lateral (desktop), recolhível pelo botão de menu */}
+      <aside
+        className={`nao-imprimir fixed inset-y-0 left-0 z-20 hidden flex-col overflow-x-hidden overflow-y-auto bg-floresta text-marfim transition-[width] lg:flex ${
+          recolhido ? 'w-20' : 'w-68'
+        }`}
+      >
+        <div className={`relative flex items-center gap-3 pb-7 ${recolhido ? 'flex-col px-3 pt-4' : 'px-5 pt-7'}`}>
+          <button
+            onClick={alternarMenu}
+            aria-expanded={!recolhido}
+            aria-label={recolhido ? 'Abrir menu' : 'Recolher menu'}
+            title={recolhido ? 'Abrir menu' : 'Recolher menu'}
+            className={`flex shrink-0 items-center justify-center rounded-xl text-marfim/85 hover:bg-white/10 hover:text-marfim ${
+              recolhido ? 'size-10' : 'absolute top-2 right-2 size-9'
+            }`}
+          >
+            <Menu className="size-5.5" aria-hidden="true" />
+          </button>
+          <Marca className={`shrink-0 ${recolhido ? 'size-10' : 'size-11'}`} sobreEscuro />
+          {!recolhido && (
+            <div className="min-w-0">
+              <p className="text-[1.1rem] font-extrabold tracking-[-0.02em] whitespace-nowrap">Território <span className="text-bemestar">Vivo</span></p>
+              <p className="text-[0.66rem] font-semibold tracking-[0.08em] whitespace-nowrap text-marfim/65 uppercase">Cuidando do território</p>
+            </div>
+          )}
         </div>
         <nav aria-label="Principal" className="flex flex-col gap-1 px-3">
           {ABAS.map(({ id, nome, Icone }) => {
@@ -66,12 +91,14 @@ export default function App() {
                 key={id}
                 onClick={() => ir(id)}
                 aria-current={ativa ? 'page' : undefined}
-                className={`flex items-center gap-3 rounded-xl px-3.5 py-3 text-left text-[0.95rem] font-semibold transition-colors ${
-                  ativa ? 'bg-salvia text-floresta' : 'text-marfim/80 hover:bg-white/8 hover:text-marfim'
-                }`}
+                aria-label={recolhido ? nome : undefined}
+                title={recolhido ? nome : undefined}
+                className={`flex items-center gap-3 rounded-xl py-3 text-left text-[0.95rem] font-semibold whitespace-nowrap transition-colors ${
+                  recolhido ? 'justify-center px-0' : 'px-3.5'
+                } ${ativa ? 'bg-salvia text-floresta' : 'text-marfim/80 hover:bg-white/8 hover:text-marfim'}`}
               >
-                <Icone className="size-5" strokeWidth={ativa ? 2.3 : 1.9} aria-hidden="true" />
-                {nome}
+                <Icone className="size-5 shrink-0" strokeWidth={ativa ? 2.3 : 1.9} aria-hidden="true" />
+                {!recolhido && nome}
               </button>
             )
           })}
@@ -80,15 +107,17 @@ export default function App() {
           <button
             onClick={() => irPara({ tela: 'prioridade' })}
             aria-current={rota.tela === 'prioridade' ? 'page' : undefined}
-            className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition-colors ${
+            aria-label={recolhido ? 'Como funciona a prioridade?' : undefined}
+            title={recolhido ? 'Como funciona a prioridade?' : undefined}
+            className={`flex items-center gap-3 rounded-xl py-2.5 text-left text-sm font-semibold transition-colors ${recolhido ? 'justify-center px-0' : 'px-3.5'} ${
               rota.tela === 'prioridade' ? 'bg-salvia text-floresta' : 'text-marfim/75 hover:bg-white/8 hover:text-marfim'
             }`}
           >
-            <HelpCircle className="size-4.5" aria-hidden="true" />
-            Como funciona a prioridade?
+            <HelpCircle className="size-4.5 shrink-0" aria-hidden="true" />
+            {!recolhido && 'Como funciona a prioridade?'}
           </button>
         </div>
-        <div className="mt-auto px-6 pb-7">
+        <div className={`mt-auto px-6 pb-7 ${recolhido ? 'hidden' : ''}`}>
           <p className="text-[0.95rem] leading-snug font-semibold text-marfim">
             Conectando pessoas, cuidando do território.
           </p>

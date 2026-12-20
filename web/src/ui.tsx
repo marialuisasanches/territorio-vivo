@@ -41,29 +41,34 @@ export function Marca({ className = 'size-9', sobreEscuro = false }: { className
 
 // Paisagem do território: morros, casinhas e árvores (decorativa).
 export function Paisagem({ className = '' }: { className?: string }) {
+  // Os morros esticam na largura toda; casas e árvores mantêm a proporção, ancoradas embaixo à direita.
   return (
-    <svg viewBox="0 0 320 120" preserveAspectRatio="xMaxYMax slice" className={className} aria-hidden="true">
-      <path d="M0 92C46 70 92 64 140 74s96 8 180-20v66H0z" fill="#D9E4CB" />
-      <path d="M0 108c60-20 120-26 190-14 50 8 90 6 130-6v32H0z" fill="#B7D3A8" />
-      <g>
-        <rect x="196" y="62" width="34" height="26" rx="2" fill="#F5F1E8" />
-        <path d="M191 65l22-17 22 17z" fill="#2F7D5B" />
-        <rect x="208" y="73" width="9" height="15" rx="1.5" fill="#1E3B30" />
-        <rect x="221" y="70" width="6" height="6" rx="1" fill="#B7D3A8" />
-        <rect x="244" y="70" width="26" height="20" rx="2" fill="#ffffff" />
-        <path d="M240 73l17-13 17 13z" fill="#1E3B30" />
-        <rect x="253" y="79" width="7" height="11" rx="1.2" fill="#2F7D5B" />
-      </g>
-      <g>
-        <rect x="284" y="68" width="3" height="20" rx="1.5" fill="#5b4a33" />
-        <circle cx="285.5" cy="62" r="11" fill="#2F7D5B" />
-        <circle cx="292" cy="68" r="7" fill="#1E3B30" />
-        <rect x="176" y="74" width="2.6" height="16" rx="1.3" fill="#5b4a33" />
-        <circle cx="177.3" cy="70" r="8" fill="#1E3B30" />
-        <circle cx="306" cy="78" r="6" fill="#B7D3A8" />
-      </g>
-      <path d="M150 120c10-10 26-16 40-18" fill="none" stroke="#F5F1E8" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 7" />
-    </svg>
+    <div className={`overflow-hidden ${className}`} aria-hidden="true">
+      <div className="relative size-full">
+        <svg viewBox="0 0 320 120" preserveAspectRatio="none" className="absolute inset-0 size-full">
+          <path d="M0 92C46 70 92 64 140 74s96 8 180-20v66H0z" fill="#D9E4CB" />
+        </svg>
+        <svg viewBox="160 44 160 76" preserveAspectRatio="xMaxYMax meet" className="absolute right-0 bottom-0 h-full max-w-full" style={{ aspectRatio: '160 / 76' }}>
+          <rect x="196" y="62" width="34" height="26" rx="2" fill="#F5F1E8" />
+          <path d="M191 65l22-17 22 17z" fill="#2F7D5B" />
+          <rect x="208" y="73" width="9" height="15" rx="1.5" fill="#1E3B30" />
+          <rect x="221" y="70" width="6" height="6" rx="1" fill="#B7D3A8" />
+          <rect x="244" y="70" width="26" height="20" rx="2" fill="#ffffff" />
+          <path d="M240 73l17-13 17 13z" fill="#1E3B30" />
+          <rect x="253" y="79" width="7" height="11" rx="1.2" fill="#2F7D5B" />
+          <rect x="284" y="68" width="3" height="20" rx="1.5" fill="#5b4a33" />
+          <circle cx="285.5" cy="62" r="11" fill="#2F7D5B" />
+          <circle cx="292" cy="68" r="7" fill="#1E3B30" />
+          <rect x="176" y="74" width="2.6" height="16" rx="1.3" fill="#5b4a33" />
+          <circle cx="177.3" cy="70" r="8" fill="#1E3B30" />
+          <circle cx="306" cy="78" r="6" fill="#B7D3A8" />
+        </svg>
+        <svg viewBox="0 0 320 120" preserveAspectRatio="none" className="absolute inset-0 size-full">
+          <path d="M0 106c60-18 120-24 190-12 50 8 90 6 130-6v32H0z" fill="#B7D3A8" />
+          <path d="M150 120c10-10 26-16 40-18" fill="none" stroke="#F5F1E8" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 7" vectorEffect="non-scaling-stroke" />
+        </svg>
+      </div>
+    </div>
   )
 }
 

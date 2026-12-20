@@ -121,9 +121,9 @@ export default function Prioridade({ aoAbrirFamilia }: Props) {
               Por que uma família recebeu esta classificação?
             </h2>
             <label className="mt-3 block text-sm font-semibold">
-              Escolha uma família
+              <span className="block">Escolha uma família</span>
               <select
-                className="mt-1.5 w-full max-w-md rounded-xl border border-linha bg-white px-3 py-2.5 text-sm font-normal"
+                className="mt-2 block w-full max-w-md rounded-xl border border-linha bg-white px-3 py-2.5 text-sm font-normal"
                 value={escolhida ?? ''}
                 onChange={(e) => setEscolhida(e.target.value ? Number(e.target.value) : null)}
               >

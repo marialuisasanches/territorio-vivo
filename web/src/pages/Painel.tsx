@@ -293,9 +293,9 @@ export default function Painel({ bairro = null, aoFiltrarBairro, aoRegistrarVisi
       </section>
 
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        {/* Padrões do território: no celular vêm primeiro; no desktop ficam fixos ao lado */}
+        {/* Padrões do território: no celular vêm primeiro; no desktop ficam ao lado */}
         {padroes.length > 0 && (
-          <section aria-labelledby="t-padroes" className="lg:sticky lg:top-10 lg:order-2">
+          <section aria-labelledby="t-padroes" className="lg:order-2">
             <h2 id="t-padroes" className="text-lg font-bold text-floresta">Padrões do território</h2>
             <p className="mt-1 text-sm leading-relaxed text-tinta-suave">
               O mesmo problema em várias famílias da mesma rua pode ter causa coletiva, não individual.
